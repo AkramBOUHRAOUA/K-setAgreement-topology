@@ -1,0 +1,2420 @@
+// Derivation Tree
+digraph {
+	nodesep=0.5 rankdir=TB ranksep=1.0
+	subgraph cluster_legend {
+		style=invis
+		L0 [label="Gen 0:
+{('B', 2), ('A', 1)}" fontcolor=darkgreen fontname=bold fontsize=12 shape=none]
+		L1 [label="Gen 1:
+{('B', 2), ('C', 3)}" fontcolor=darkgreen fontname=bold fontsize=12 shape=none]
+		L0 -> L1 [style=invis]
+		L2 [label="Gen 2:
+{('B', 2), ('A', 0)}" fontcolor=darkgreen fontname=bold fontsize=12 shape=none]
+		L1 -> L2 [style=invis]
+		L3 [label="Gen 3:
+{('A', 1), ('C', 3)}" fontcolor=darkgreen fontname=bold fontsize=12 shape=none]
+		L2 -> L3 [style=invis]
+		L4 [label="Gen 4:
+{('A', 0), ('C', 3)}" fontcolor=darkgreen fontname=bold fontsize=12 shape=none]
+		L3 -> L4 [style=invis]
+		L5 [label="Gen 5:
+{('B', 2), ('A', 1), ('C', 3)}" fontcolor=darkgreen fontname=bold fontsize=12 shape=none]
+		L4 -> L5 [style=invis]
+		L6 [label="Gen 6:
+{('B', 2), ('A', 0), ('C', 3)}" fontcolor=darkgreen fontname=bold fontsize=12 shape=none]
+		L5 -> L6 [style=invis]
+	}
+	0 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	1 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	0 -> 1 [label=1 fontcolor=blue]
+	2 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	1 -> 2 [label=2 fontcolor=blue]
+	3 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	2 -> 3 [label=0 fontcolor=blue]
+	4 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	3 -> 4 [label=1 fontcolor=blue]
+	5 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	4 -> 5 [label=0 fontcolor=blue]
+	6 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	5 -> 6 [label=1 fontcolor=blue]
+	7 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	6 -> 7 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	8 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	6 -> 8 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	9 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	6 -> 9 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	10 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	5 -> 10 [label=2 fontcolor=blue]
+	11 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	10 -> 11 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	12 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	10 -> 12 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	13 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	10 -> 13 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	14 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	5 -> 14 [label=3 fontcolor=blue]
+	15 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	14 -> 15 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	16 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	14 -> 16 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	17 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	14 -> 17 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	18 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	4 -> 18 [label=3 fontcolor=blue]
+	19 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	18 -> 19 [label=1 fontcolor=blue]
+	20 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	19 -> 20 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	21 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	19 -> 21 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	22 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	19 -> 22 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	23 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	18 -> 23 [label=2 fontcolor=blue]
+	24 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	23 -> 24 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	25 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	23 -> 25 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	26 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	23 -> 26 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	27 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	18 -> 27 [label=3 fontcolor=blue]
+	28 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	27 -> 28 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	29 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	27 -> 29 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	30 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	27 -> 30 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	31 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	3 -> 31 [label=3 fontcolor=blue]
+	32 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	31 -> 32 [label=0 fontcolor=blue]
+	33 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	32 -> 33 [label=1 fontcolor=blue]
+	34 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	33 -> 34 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	35 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	33 -> 35 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	36 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	33 -> 36 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	37 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	32 -> 37 [label=2 fontcolor=blue]
+	38 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	37 -> 38 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	39 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	37 -> 39 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	40 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	37 -> 40 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	41 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	32 -> 41 [label=3 fontcolor=blue]
+	42 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	41 -> 42 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	43 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	41 -> 43 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	44 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	41 -> 44 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	45 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	31 -> 45 [label=3 fontcolor=blue]
+	46 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	45 -> 46 [label=1 fontcolor=blue]
+	47 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	46 -> 47 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	48 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	46 -> 48 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	49 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	46 -> 49 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	50 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	45 -> 50 [label=2 fontcolor=blue]
+	51 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	50 -> 51 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	52 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	50 -> 52 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	53 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	50 -> 53 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	54 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	45 -> 54 [label=3 fontcolor=blue]
+	55 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	54 -> 55 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	56 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	54 -> 56 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	57 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	54 -> 57 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	{
+		rank=same
+		L3
+	}
+	58 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	2 -> 58 [label=2 fontcolor=blue]
+	59 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	58 -> 59 [label=1 fontcolor=blue]
+	60 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	59 -> 60 [label=0 fontcolor=blue]
+	61 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	60 -> 61 [label=1 fontcolor=blue]
+	62 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	61 -> 62 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	63 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	61 -> 63 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	64 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	61 -> 64 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	65 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	60 -> 65 [label=2 fontcolor=blue]
+	66 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	65 -> 66 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	67 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	65 -> 67 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	68 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	65 -> 68 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	69 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	60 -> 69 [label=3 fontcolor=blue]
+	70 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	69 -> 70 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	71 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	69 -> 71 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	72 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	69 -> 72 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	73 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	59 -> 73 [label=3 fontcolor=blue]
+	74 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	73 -> 74 [label=1 fontcolor=blue]
+	75 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	74 -> 75 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	76 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	74 -> 76 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	77 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	74 -> 77 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	78 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	73 -> 78 [label=2 fontcolor=blue]
+	79 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	78 -> 79 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	80 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	78 -> 80 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	81 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	78 -> 81 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	82 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	73 -> 82 [label=3 fontcolor=blue]
+	83 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	82 -> 83 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	84 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	82 -> 84 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	85 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	82 -> 85 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	86 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	58 -> 86 [label=3 fontcolor=blue]
+	87 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	86 -> 87 [label=0 fontcolor=blue]
+	88 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	87 -> 88 [label=1 fontcolor=blue]
+	89 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	88 -> 89 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	90 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	88 -> 90 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	91 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	88 -> 91 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	92 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	87 -> 92 [label=2 fontcolor=blue]
+	93 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	92 -> 93 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	94 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	92 -> 94 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	95 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	92 -> 95 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	96 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	87 -> 96 [label=3 fontcolor=blue]
+	97 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	96 -> 97 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	98 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	96 -> 98 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	99 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	96 -> 99 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	100 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	86 -> 100 [label=3 fontcolor=blue]
+	101 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	100 -> 101 [label=1 fontcolor=blue]
+	102 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	101 -> 102 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	103 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	101 -> 103 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	104 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	101 -> 104 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	105 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	100 -> 105 [label=2 fontcolor=blue]
+	106 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	105 -> 106 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	107 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	105 -> 107 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	108 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	105 -> 108 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	109 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	100 -> 109 [label=3 fontcolor=blue]
+	110 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	109 -> 110 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	111 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	109 -> 111 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	112 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	109 -> 112 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	{
+		rank=same
+		L3
+	}
+	{
+		rank=same
+		L2
+	}
+	113 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	1 -> 113 [label=3 fontcolor=blue]
+	114 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	113 -> 114 [label=0 fontcolor=blue]
+	115 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	114 -> 115 [label=1 fontcolor=blue]
+	116 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	115 -> 116 [label=0 fontcolor=blue]
+	117 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	116 -> 117 [label=1 fontcolor=blue]
+	118 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	117 -> 118 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	119 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	117 -> 119 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	120 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	117 -> 120 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	121 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	116 -> 121 [label=2 fontcolor=blue]
+	122 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	121 -> 122 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	123 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	121 -> 123 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	124 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	121 -> 124 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	125 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	116 -> 125 [label=3 fontcolor=blue]
+	126 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	125 -> 126 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	127 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	125 -> 127 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	128 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	125 -> 128 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	129 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	115 -> 129 [label=3 fontcolor=blue]
+	130 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	129 -> 130 [label=1 fontcolor=blue]
+	131 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	130 -> 131 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	132 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	130 -> 132 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	133 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	130 -> 133 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	134 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	129 -> 134 [label=2 fontcolor=blue]
+	135 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	134 -> 135 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	136 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	134 -> 136 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	137 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	134 -> 137 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	138 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	129 -> 138 [label=3 fontcolor=blue]
+	139 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	138 -> 139 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	140 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	138 -> 140 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	141 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	138 -> 141 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	142 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	114 -> 142 [label=3 fontcolor=blue]
+	143 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	142 -> 143 [label=0 fontcolor=blue]
+	144 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	143 -> 144 [label=1 fontcolor=blue]
+	145 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	144 -> 145 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	146 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	144 -> 146 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	147 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	144 -> 147 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	148 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	143 -> 148 [label=2 fontcolor=blue]
+	149 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	148 -> 149 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	150 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	148 -> 150 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	151 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	148 -> 151 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	152 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	143 -> 152 [label=3 fontcolor=blue]
+	153 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	152 -> 153 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	154 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	152 -> 154 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	155 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	152 -> 155 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	156 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	142 -> 156 [label=3 fontcolor=blue]
+	157 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	156 -> 157 [label=1 fontcolor=blue]
+	158 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	157 -> 158 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	159 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	157 -> 159 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	160 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	157 -> 160 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	161 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	156 -> 161 [label=2 fontcolor=blue]
+	162 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	161 -> 162 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	163 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	161 -> 163 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	164 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	161 -> 164 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	165 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	156 -> 165 [label=3 fontcolor=blue]
+	166 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	165 -> 166 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	167 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	165 -> 167 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	168 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	165 -> 168 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	{
+		rank=same
+		L3
+	}
+	169 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	113 -> 169 [label=2 fontcolor=blue]
+	170 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	169 -> 170 [label=1 fontcolor=blue]
+	171 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	170 -> 171 [label=0 fontcolor=blue]
+	172 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	171 -> 172 [label=1 fontcolor=blue]
+	173 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	172 -> 173 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	174 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	172 -> 174 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	175 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	172 -> 175 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	176 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	171 -> 176 [label=2 fontcolor=blue]
+	177 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	176 -> 177 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	178 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	176 -> 178 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	179 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	176 -> 179 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	180 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	171 -> 180 [label=3 fontcolor=blue]
+	181 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	180 -> 181 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	182 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	180 -> 182 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	183 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	180 -> 183 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	184 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	170 -> 184 [label=3 fontcolor=blue]
+	185 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	184 -> 185 [label=1 fontcolor=blue]
+	186 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	185 -> 186 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	187 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	185 -> 187 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	188 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	185 -> 188 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	189 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	184 -> 189 [label=2 fontcolor=blue]
+	190 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	189 -> 190 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	191 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	189 -> 191 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	192 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	189 -> 192 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	193 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	184 -> 193 [label=3 fontcolor=blue]
+	194 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	193 -> 194 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	195 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	193 -> 195 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	196 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	193 -> 196 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	197 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	169 -> 197 [label=3 fontcolor=blue]
+	198 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	197 -> 198 [label=0 fontcolor=blue]
+	199 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	198 -> 199 [label=1 fontcolor=blue]
+	200 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	199 -> 200 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	201 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	199 -> 201 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	202 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	199 -> 202 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	203 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	198 -> 203 [label=2 fontcolor=blue]
+	204 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	203 -> 204 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	205 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	203 -> 205 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	206 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	203 -> 206 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	207 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	198 -> 207 [label=3 fontcolor=blue]
+	208 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	207 -> 208 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	209 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	207 -> 209 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	210 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	207 -> 210 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	211 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	197 -> 211 [label=3 fontcolor=blue]
+	212 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	211 -> 212 [label=1 fontcolor=blue]
+	213 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	212 -> 213 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	214 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	212 -> 214 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	215 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	212 -> 215 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	216 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	211 -> 216 [label=2 fontcolor=blue]
+	217 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	216 -> 217 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	218 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	216 -> 218 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	219 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	216 -> 219 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	220 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	211 -> 220 [label=3 fontcolor=blue]
+	221 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	220 -> 221 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	222 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	220 -> 222 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	223 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	220 -> 223 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	{
+		rank=same
+		L3
+	}
+	{
+		rank=same
+		L2
+	}
+	{
+		rank=same
+		L1
+	}
+	224 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	0 -> 224 [label=2 fontcolor=blue]
+	225 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	224 -> 225 [label=2 fontcolor=blue]
+	226 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	225 -> 226 [label=0 fontcolor=blue]
+	227 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	226 -> 227 [label=1 fontcolor=blue]
+	228 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	227 -> 228 [label=0 fontcolor=blue]
+	229 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	228 -> 229 [label=1 fontcolor=blue]
+	230 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	229 -> 230 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	231 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	229 -> 231 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	232 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	229 -> 232 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	233 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	228 -> 233 [label=2 fontcolor=blue]
+	234 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	233 -> 234 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	235 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	233 -> 235 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	236 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	233 -> 236 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	237 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	228 -> 237 [label=3 fontcolor=blue]
+	238 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	237 -> 238 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	239 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	237 -> 239 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	240 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	237 -> 240 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	241 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	227 -> 241 [label=3 fontcolor=blue]
+	242 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	241 -> 242 [label=1 fontcolor=blue]
+	243 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	242 -> 243 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	244 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	242 -> 244 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	245 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	242 -> 245 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	246 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	241 -> 246 [label=2 fontcolor=blue]
+	247 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	246 -> 247 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	248 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	246 -> 248 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	249 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	246 -> 249 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	250 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	241 -> 250 [label=3 fontcolor=blue]
+	251 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	250 -> 251 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	252 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	250 -> 252 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	253 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	250 -> 253 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	254 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	226 -> 254 [label=3 fontcolor=blue]
+	255 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	254 -> 255 [label=0 fontcolor=blue]
+	256 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	255 -> 256 [label=1 fontcolor=blue]
+	257 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	256 -> 257 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	258 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	256 -> 258 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	259 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	256 -> 259 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	260 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	255 -> 260 [label=2 fontcolor=blue]
+	261 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	260 -> 261 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	262 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	260 -> 262 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	263 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	260 -> 263 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	264 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	255 -> 264 [label=3 fontcolor=blue]
+	265 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	264 -> 265 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	266 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	264 -> 266 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	267 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	264 -> 267 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	268 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	254 -> 268 [label=3 fontcolor=blue]
+	269 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	268 -> 269 [label=1 fontcolor=blue]
+	270 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	269 -> 270 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	271 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	269 -> 271 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	272 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	269 -> 272 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	273 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	268 -> 273 [label=2 fontcolor=blue]
+	274 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	273 -> 274 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	275 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	273 -> 275 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	276 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	273 -> 276 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	277 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	268 -> 277 [label=3 fontcolor=blue]
+	278 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	277 -> 278 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	279 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	277 -> 279 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	280 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	277 -> 280 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	{
+		rank=same
+		L3
+	}
+	281 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	225 -> 281 [label=2 fontcolor=blue]
+	282 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	281 -> 282 [label=1 fontcolor=blue]
+	283 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	282 -> 283 [label=0 fontcolor=blue]
+	284 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	283 -> 284 [label=1 fontcolor=blue]
+	285 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	284 -> 285 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	286 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	284 -> 286 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	287 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	284 -> 287 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	288 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	283 -> 288 [label=2 fontcolor=blue]
+	289 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	288 -> 289 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	290 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	288 -> 290 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	291 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	288 -> 291 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	292 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	283 -> 292 [label=3 fontcolor=blue]
+	293 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	292 -> 293 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	294 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	292 -> 294 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	295 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	292 -> 295 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	296 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	282 -> 296 [label=3 fontcolor=blue]
+	297 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	296 -> 297 [label=1 fontcolor=blue]
+	298 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	297 -> 298 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	299 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	297 -> 299 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	300 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	297 -> 300 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	301 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	296 -> 301 [label=2 fontcolor=blue]
+	302 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	301 -> 302 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	303 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	301 -> 303 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	304 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	301 -> 304 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	305 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	296 -> 305 [label=3 fontcolor=blue]
+	306 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	305 -> 306 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	307 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	305 -> 307 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	308 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	305 -> 308 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	309 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	281 -> 309 [label=3 fontcolor=blue]
+	310 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	309 -> 310 [label=0 fontcolor=blue]
+	311 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	310 -> 311 [label=1 fontcolor=blue]
+	312 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	311 -> 312 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	313 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	311 -> 313 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	314 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	311 -> 314 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	315 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	310 -> 315 [label=2 fontcolor=blue]
+	316 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	315 -> 316 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	317 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	315 -> 317 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	318 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	315 -> 318 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	319 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	310 -> 319 [label=3 fontcolor=blue]
+	320 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	319 -> 320 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	321 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	319 -> 321 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	322 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	319 -> 322 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	323 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	309 -> 323 [label=3 fontcolor=blue]
+	324 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	323 -> 324 [label=1 fontcolor=blue]
+	325 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	324 -> 325 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	326 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	324 -> 326 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	327 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	324 -> 327 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	328 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	323 -> 328 [label=2 fontcolor=blue]
+	329 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	328 -> 329 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	330 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	328 -> 330 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	331 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	328 -> 331 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	332 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	323 -> 332 [label=3 fontcolor=blue]
+	333 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	332 -> 333 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	334 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	332 -> 334 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	335 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	332 -> 335 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	{
+		rank=same
+		L3
+	}
+	{
+		rank=same
+		L2
+	}
+	336 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	224 -> 336 [label=3 fontcolor=blue]
+	337 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	336 -> 337 [label=0 fontcolor=blue]
+	338 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	337 -> 338 [label=1 fontcolor=blue]
+	339 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	338 -> 339 [label=0 fontcolor=blue]
+	340 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	339 -> 340 [label=1 fontcolor=blue]
+	341 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	340 -> 341 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	342 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	340 -> 342 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	343 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	340 -> 343 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	344 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	339 -> 344 [label=2 fontcolor=blue]
+	345 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	344 -> 345 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	346 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	344 -> 346 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	347 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	344 -> 347 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	348 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	339 -> 348 [label=3 fontcolor=blue]
+	349 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	348 -> 349 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	350 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	348 -> 350 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	351 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	348 -> 351 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	352 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	338 -> 352 [label=3 fontcolor=blue]
+	353 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	352 -> 353 [label=1 fontcolor=blue]
+	354 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	353 -> 354 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	355 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	353 -> 355 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	356 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	353 -> 356 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	357 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	352 -> 357 [label=2 fontcolor=blue]
+	358 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	357 -> 358 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	359 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	357 -> 359 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	360 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	357 -> 360 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	361 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	352 -> 361 [label=3 fontcolor=blue]
+	362 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	361 -> 362 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	363 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	361 -> 363 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	364 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	361 -> 364 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	365 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	337 -> 365 [label=3 fontcolor=blue]
+	366 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	365 -> 366 [label=0 fontcolor=blue]
+	367 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	366 -> 367 [label=1 fontcolor=blue]
+	368 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	367 -> 368 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	369 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	367 -> 369 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	370 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	367 -> 370 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	371 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	366 -> 371 [label=2 fontcolor=blue]
+	372 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	371 -> 372 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	373 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	371 -> 373 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	374 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	371 -> 374 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	375 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	366 -> 375 [label=3 fontcolor=blue]
+	376 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	375 -> 376 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	377 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	375 -> 377 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	378 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	375 -> 378 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	379 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	365 -> 379 [label=3 fontcolor=blue]
+	380 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	379 -> 380 [label=1 fontcolor=blue]
+	381 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	380 -> 381 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	382 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	380 -> 382 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	383 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	380 -> 383 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	384 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	379 -> 384 [label=2 fontcolor=blue]
+	385 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	384 -> 385 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	386 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	384 -> 386 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	387 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	384 -> 387 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	388 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	379 -> 388 [label=3 fontcolor=blue]
+	389 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	388 -> 389 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	390 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	388 -> 390 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	391 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	388 -> 391 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	{
+		rank=same
+		L3
+	}
+	392 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	336 -> 392 [label=2 fontcolor=blue]
+	393 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	392 -> 393 [label=1 fontcolor=blue]
+	394 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	393 -> 394 [label=0 fontcolor=blue]
+	395 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	394 -> 395 [label=1 fontcolor=blue]
+	396 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	395 -> 396 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	397 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	395 -> 397 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	398 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	395 -> 398 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	399 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	394 -> 399 [label=2 fontcolor=blue]
+	400 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	399 -> 400 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	401 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	399 -> 401 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	402 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	399 -> 402 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	403 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	394 -> 403 [label=3 fontcolor=blue]
+	404 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	403 -> 404 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	405 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	403 -> 405 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	406 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	403 -> 406 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	407 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	393 -> 407 [label=3 fontcolor=blue]
+	408 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	407 -> 408 [label=1 fontcolor=blue]
+	409 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	408 -> 409 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	410 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	408 -> 410 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	411 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	408 -> 411 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	412 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	407 -> 412 [label=2 fontcolor=blue]
+	413 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	412 -> 413 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	414 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	412 -> 414 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	415 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	412 -> 415 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	416 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	407 -> 416 [label=3 fontcolor=blue]
+	417 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	416 -> 417 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	418 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	416 -> 418 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	419 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	416 -> 419 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	420 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	392 -> 420 [label=3 fontcolor=blue]
+	421 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	420 -> 421 [label=0 fontcolor=blue]
+	422 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	421 -> 422 [label=1 fontcolor=blue]
+	423 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	422 -> 423 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	424 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	422 -> 424 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	425 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	422 -> 425 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	426 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	421 -> 426 [label=2 fontcolor=blue]
+	427 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	426 -> 427 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	428 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	426 -> 428 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	429 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	426 -> 429 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	430 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	421 -> 430 [label=3 fontcolor=blue]
+	431 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	430 -> 431 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	432 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	430 -> 432 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	433 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	430 -> 433 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	434 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	420 -> 434 [label=3 fontcolor=blue]
+	435 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	434 -> 435 [label=1 fontcolor=blue]
+	436 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	435 -> 436 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	437 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	435 -> 437 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	438 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	435 -> 438 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	439 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	434 -> 439 [label=2 fontcolor=blue]
+	440 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	439 -> 440 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	441 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	439 -> 441 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	442 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	439 -> 442 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	443 [label="" fillcolor=lightblue shape=circle style=filled width=0.15]
+	434 -> 443 [label=3 fontcolor=blue]
+	444 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	443 -> 444 [label=0 fontcolor=blue]
+	{
+		rank=same
+	}
+	445 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	443 -> 445 [label=2 fontcolor=blue]
+	{
+		rank=same
+	}
+	446 [label=OK fillcolor=lightgreen fontsize=10 shape=square style=filled width=0.3]
+	443 -> 446 [label=3 fontcolor=blue]
+	{
+		rank=same
+	}
+	{
+		rank=same
+		L6
+	}
+	{
+		rank=same
+		L5
+	}
+	{
+		rank=same
+		L4
+	}
+	{
+		rank=same
+		L3
+	}
+	{
+		rank=same
+		L2
+	}
+	{
+		rank=same
+		L1
+	}
+	{
+		rank=same
+		L0
+	}
+}
