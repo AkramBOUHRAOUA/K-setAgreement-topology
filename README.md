@@ -2,7 +2,7 @@
 
 This project proposes a topological modeling of distributed algorithms, specifically for the $k$-Set Agreement problem in the presence of crash failures. The codebase allows for modeling executions as simplicial complexes and exploring the conditions for geometric resolution.
 
-## 🗂️ Project Architecture
+##  Project Architecture
 
 The code is modularly structured, with each file having a strict mathematical responsibility:
 
@@ -14,20 +14,20 @@ The code is modularly structured, with each file having a strict mathematical re
 * `main.py`: Main orchestrator used to run a complete simulation.
 * `tests/`: Independent test scripts to validate each mathematical component.
 
-## ✅ What has been done
+## What has been done
 
 1. **Input Modeling:** Ability to generate any starting subcomplex by defining the allowed values for each process (the $K$ conditions).
 2. **Fault Topology:** A recursive algorithm (DFS) capable of extracting all surviving local views and building the strict inclusion chains (the maximal facets of $\mathcal{U}$).
 3. **Derivation Engine:** An exploration algorithm that tests value assignments to processes. It prunes invalid branches if a decision violates the view domain ($\Delta$ rule) or tears the geometry apart (non-simplicial condition).
 4. **Visualization:** Creation of a clear visual rendering with generation labels dynamically annotated on the side.
 
-## 🚀 What remains to be done
+## What remains to be done
 
 * **Search for maximal conditions:** Use this pipeline to test different starting combinations and mathematically identify the maximal input conditions that allow the resolution of the $k$-Set Agreement for a given $t$ and $n$.
 * **Limit analysis:** Test the limits of the derivation engine with larger complexes (e.g., 4 processes, 4 values) to evaluate the combinatorial complexity.
 * **Test automation:** Create a loop that automatically tests a wide variety of subcomplexes and saves only those that return a 100% valid ("OK") tree.
 
-## 💻 How to use
+## How to use
 
 Make sure you have Python and Graphviz installed on your machine.
 
