@@ -26,6 +26,18 @@ def normalize_value_list(possible_values):
             normalized.append([val])
     return normalized
 
+def display_complex(complex):
+    """
+    Utility function to print the complex in a readable format.
+    """
+    i= 1
+    displayer = set()
+    for simplex in complex:
+        displayer.add(str(set(simplex)).replace('frozenset', ''))
+    for item in displayer:
+        print(f"{i}: {item}")
+        i += 1
+
 
 # ==============================================================================
 # MAIN GENERATOR FUNCTIONS
@@ -66,3 +78,5 @@ def generate_custom_subcomplex(processes, possible_values_per_process):
         pseudosphere.append(simplex)
         
     return pseudosphere
+
+

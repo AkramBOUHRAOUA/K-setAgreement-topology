@@ -35,3 +35,6 @@ Make sure you have Python and Graphviz installed on your machine.
 2. Run the simulation:
    ```bash
    python main.py
+
+## Problem 1 :
+* **tree gen for the complex [A,B,C] and values [0,1,2]:** here we see that we have 3 different values for 54 variables so we can't display all the cases
