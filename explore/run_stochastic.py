@@ -23,7 +23,6 @@ def generate_random_condition(base_pseudosphere):
     return random.sample(base_pseudosphere, num_to_keep)
 
 def run_monte_carlo(processes, values, t, k, max_trials=1000, max_time_sec=120):
-    # CORRECTION TOPOLOGIQUE : n est la dimension (nombre de processus - 1)
     num_procs = len(processes)
     n = num_procs - 1 
 
