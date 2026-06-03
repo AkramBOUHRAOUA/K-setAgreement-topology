@@ -1,0 +1,43 @@
+{
+    "experiment_info": {
+        "mode": "compare",
+        "parameters": {
+            "n": 2,
+            "processes": 3,
+            "t": 1,
+            "k": 1,
+            "values": [
+                0,
+                1,
+                2
+            ]
+        }
+    },
+    "geometry_metrics": {
+        "pseudosphere_facets": 27,
+        "U_complex_facets": 81,
+        "variables_to_color": 54
+    },
+    "results": {
+        "standard_method": {
+            "time_seconds": 0.1046,
+            "statistics": {
+                "OK": 0,
+                "-1": 1584,
+                "total_Branches": 3484
+            }
+        },
+        "optimized_method": {
+            "time_seconds": 0.0023,
+            "statistics": {
+                "OK": 0,
+                "-1": 43,
+                "total_Branches": 89
+            }
+        }
+    },
+    "conclusion": {
+        "branches_saved": 1541,
+        "time_saved_seconds": 0.1023
+    }
+}
