@@ -1,4 +1,4 @@
-# 🌐 K-Set Agreement : Résolution par Topologie Algébrique
+# 🌐 K-Set Agreement : Résolution
 
 Ce dépôt contient le code et les expérimentations réalisés dans le cadre de mon stage de recherche. L'objectif principal de ce projet est de concevoir et d'implémenter des algorithmes optimisés pour énumérer les solutions au problème du **$k$-Set Agreement** dans un système distribué sujet aux pannes, en s'appuyant sur des modèles de **géométrie combinatoire** (complexes simpliciaux).
 
@@ -21,7 +21,7 @@ Pour contourner cette impossibilité, on étudie le problème du **$k$-Set Agree
 
 ## 3. La Modélisation Topologique (L'approche Géométrique)
 
-Au lieu d'utiliser des probabilités complexes, la recherche moderne modélise ce problème sous forme de figures géométriques (Topologie Algébrique) :
+Au lieu d'utiliser des probabilités complexes, la recherche moderne modélise ce problème sous forme de figures géométriques :
 
 1. **La Pseudosphère $\mathcal{P}s(\mathcal{I})$ :** Représente toutes les configurations initiales possibles. Chaque sommet est un couple `(processus, valeur)`.
 2. **Le Complexe de Protocole $\mathcal{U}(t,n,K)$ :** Représente tous les états dans lesquels le système peut se trouver après les échanges de messages et les éventuels crashs $t$.
