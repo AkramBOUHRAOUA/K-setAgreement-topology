@@ -1,4 +1,4 @@
-# 🌐 K-Set Agreement : Résolution
+# K-Set Agreement : Résolution
 
 Ce dépôt contient le code et les expérimentations réalisés dans le cadre de mon stage de recherche. L'objectif principal de ce projet est de concevoir et d'implémenter des algorithmes optimisés pour énumérer les solutions au problème du **$k$-Set Agreement** dans un système distribué sujet aux pannes, en s'appuyant sur des modèles de **géométrie combinatoire** (complexes simpliciaux).
 

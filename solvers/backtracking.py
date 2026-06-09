@@ -5,6 +5,7 @@ class BacktrackingSolver:
         self.u_complex = u_complex
         self.k = k
         self.stats = {'OK': 0, '-1': 0, 'total_Branches': 0}
+        self.limit_reached = False
 
     def get_domain(self, vertex):
         """
@@ -57,22 +58,28 @@ class BacktrackingSolver:
         # Impasse
         return False
 
-    def solve_exhaustive(self, ordered_vertices):
+    def solve_exhaustive(self, ordered_vertices, max_branches=None):
         """
         Lance l'exploration exhaustive avec élagage.
-        :param ordered_vertices: La liste des sommets (Normal ou Optimisé).
-        :return: Le dictionnaire des statistiques.
+        :param max_branches: Limite de sécurité pour éviter le calcul infini.
         """
-        # Réinitialisation des compteurs pour chaque nouvelle exécution
         self.stats = {'OK': 0, '-1': 0, 'total_Branches': 0}
+        self.limit_reached = False
+        self.max_branches = max_branches
+        
         self._backtrack({}, ordered_vertices, 0)
+        
+        # Si on a coupé à cause de la limite, on l'indique dans les stats
+        self.stats['limit_reached'] = self.limit_reached
         return self.stats
 
     def _backtrack(self, current_assignment, vertices, v_idx):
-        """
-        Fonction récursive (DFS) construisant l'arbre de dérivation.
-        """
-        # SUCCÈS : on a colorié tous les sommets sans briser la topologie
+        # Sécurité : Arrêt forcé si on dépasse la limite fixée
+        if self.max_branches and self.stats['total_Branches'] >= self.max_branches:
+            self.limit_reached = True
+            return
+
+        # SUCCÈS : on a colorié tous les sommets
         if v_idx == len(vertices):
             self.stats['OK'] += 1
             return
@@ -81,18 +88,15 @@ class BacktrackingSolver:
         domain = self.get_domain(current_vertex)
         
         for val in domain:
+            if self.limit_reached:
+                break
 
             self.stats['total_Branches'] += 1
-            # 1. On fait un choix
             current_assignment[current_vertex] = val
             
-            # 2. Vérification topologique immédiate (Élagage)
             if self.is_simplicial(current_assignment):
-                # Valide : on descend au niveau suivant dans l'arbre
                 self._backtrack(current_assignment, vertices, v_idx + 1)
             else:
-                # Invalide : on coupe la branche ici, on n'explore pas les enfants !
                 self.stats['-1'] += 1
                 
-            # 3. Backtrack : on annule le choix pour tester la valeur suivante
             del current_assignment[current_vertex]
