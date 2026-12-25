@@ -2,6 +2,10 @@
 
 Code from my research internship at the LIS lab (Aix-Marseille University, April to June 2026). It looks for solutions to the k-set agreement problem in distributed systems where some processes can crash, using the topological model where the problem becomes a question about simplicial complexes.
 
+![Solving time against complex size, log scale](tests/outputs/complexity_graph.png)
+
+<sub>Average solving time as the input complex grows (n=2, t=1, k=1, log scale). Red: brute force. Orange: naive backtracking. Green: the ordering described below.</sub>
+
 ## The problem in a few lines
 
 In a distributed system, processes don't share memory or a clock and can crash at any time. The classic consensus problem asks all of them to agree on one value, and the FLP theorem says that's impossible as soon as a single process may crash. k-set agreement relaxes it: n processes each propose a value, up to t of them may crash, and the survivors must decide on values such that at most k different values are decided overall.
