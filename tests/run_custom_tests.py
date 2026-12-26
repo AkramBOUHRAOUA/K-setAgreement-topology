@@ -15,6 +15,7 @@ from core.simplicial_complex import SimplicialComplex
 from topology.protocol_complex import generate_u_complex
 from solvers.ordering import get_normal_order, get_optimized_order
 from solvers.backtracking import BacktrackingSolver
+from solvers.fast_solver import count_consensus_solutions
 from tests.true_brute_force import TrueBruteForceSolver
 
 def parse_condition(facets_str_list):
@@ -37,7 +38,7 @@ def run_tests_and_benchmark(json_filepath):
     
     # Dictionnaire pour grouper les temps par taille de complexe
     # Structure : { taille: {'bf': [temps...], 'std': [temps...], 'opt': [temps...]} }
-    times_by_size = defaultdict(lambda: {'bf': [], 'std': [], 'opt': []})
+    times_by_size = defaultdict(lambda: {'bf': [], 'std': [], 'opt': [], 'fast': []})
 
     total_passed = 0
 
@@ -76,8 +77,14 @@ def run_tests_and_benchmark(json_filepath):
         t_opt = time.time() - start
         times_by_size[size]['opt'].append(t_opt)
         
+        # --- D. SOLVEUR RAPIDE (k = 1 : comptage par composantes connexes) ---
+        start = time.perf_counter()
+        fast_ok = count_consensus_solutions(condition_k, t) if k == 1 else None
+        if k == 1:
+            times_by_size[size]['fast'].append(time.perf_counter() - start)
+
         # --- VÉRIFICATION DE LA VÉRACITÉ ---
-        ok_match = actual_stats['OK'] == expected_stats['OK']
+        ok_match = actual_stats['OK'] == expected_stats['OK'] and fast_ok in (None, expected_stats['OK'])
         if ok_match:
             total_passed += 1
             print(f"   Succès | Temps : BF={t_bf:.4f}s | STD={t_std:.4f}s | OPT={t_opt:.4f}s")
@@ -106,6 +113,10 @@ def generate_graph(times_by_size):
     plt.plot(sizes, avg_bf, marker='o', label='Vraie Force Brute (Sans élagage)', color='red', linewidth=2)
     plt.plot(sizes, avg_std, marker='s', label='Méthode Standard (Élagage aléatoire)', color='orange', linewidth=2)
     plt.plot(sizes, avg_opt, marker='^', label='Méthode Optimisée (Élagage topologique)', color='green', linewidth=2)
+    
+    if all(times_by_size[s]['fast'] for s in sizes):
+        avg_fast = [sum(times_by_size[s]['fast']) / len(times_by_size[s]['fast']) for s in sizes]
+        plt.plot(sizes, avg_fast, marker='D', label='Solveur rapide (Composantes connexes)', color='#257de0', linewidth=2)
     
     # Personnalisation du graphique
     plt.xlabel('Taille du complexe initial (Nombre de facettes de K)', fontsize=12)

@@ -20,24 +20,33 @@
     },
     "results": {
         "standard_method": {
-            "time_seconds": 0.1046,
+            "time_seconds": 0.0047,
             "statistics": {
                 "OK": 0,
-                "-1": 1584,
-                "total_Branches": 3484
+                "-1": 208,
+                "total_Branches": 476,
+                "limit_reached": false
             }
         },
         "optimized_method": {
-            "time_seconds": 0.0023,
+            "time_seconds": 0.0011,
             "statistics": {
                 "OK": 0,
-                "-1": 43,
-                "total_Branches": 89
+                "-1": 50,
+                "total_Branches": 134,
+                "limit_reached": false
+            }
+        },
+        "fast_solver": {
+            "time_seconds": 0.000188,
+            "statistics": {
+                "solvable": false,
+                "OK": 0
             }
         }
     },
     "conclusion": {
-        "branches_saved": 1541,
-        "time_saved_seconds": 0.1023
+        "branches_saved": 158,
+        "time_saved_seconds": 0.0036
     }
 }
