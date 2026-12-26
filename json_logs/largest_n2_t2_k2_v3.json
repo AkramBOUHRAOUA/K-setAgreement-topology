@@ -1,6 +1,6 @@
 {
     "experiment_info": {
-        "mode": "maximal_conditions",
+        "mode": "largest_condition",
         "parameters": {
             "n": 2,
             "t": 2,
@@ -13,7 +13,7 @@
         }
     },
     "performance": {
-        "time_seconds": 0.0102
+        "time_seconds": 0.0142
     },
     "pseudosphere_facets": 27,
     "largest_condition_size": 21,

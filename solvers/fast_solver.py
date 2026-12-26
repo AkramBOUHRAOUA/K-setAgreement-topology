@@ -341,3 +341,84 @@ def largest_condition(complex_, t, k):
     if k == 1:
         return largest_consensus_condition(facets, t)
     return largest_condition_by_cores(facets, t, k)
+
+
+# --------------------------------------------------------------------------
+# Toutes les conditions maximales
+# --------------------------------------------------------------------------
+def _is_maximal(kept, removed, t, k):
+    """kept est soluble : est-il impossible de lui rajouter une facette ?"""
+    return not any(is_solvable(kept + [f], t, k) for f in removed)
+
+
+def _maximal_consensus_conditions(facets, t):
+    """k = 1 : stables maximaux du graphe des conflits (Bron-Kerbosch avec pivot)."""
+    nodes, adj = _conflict_graph(facets, t)
+    n = len(nodes)
+    free = [sum(1 << j for j in range(n) if j != i and j not in adj[i]) for i in range(n)]
+
+    def bits(mask):
+        while mask:
+            low = mask & -mask
+            yield low.bit_length() - 1
+            mask ^= low
+
+    def expand(chosen, cand, done):
+        if not cand and not done:
+            yield chosen
+            return
+        pivot = max(bits(cand | done), key=lambda v: (cand & free[v]).bit_count())
+        for v in bits(cand & ~free[pivot]):
+            yield from expand(chosen + [v], cand & free[v], done & free[v])
+            cand &= ~(1 << v)
+            done |= 1 << v
+
+    # Avec une seule décision par facette, stable maximal = condition maximale. Sinon
+    # plusieurs stables peuvent donner la même condition, ou une condition non maximale.
+    single = len({f for f, _ in nodes}) == n
+    seen = set()
+    for stable in expand([], (1 << n) - 1, 0):
+        kept = frozenset(nodes[i][0] for i in stable)
+        if single:
+            yield list(kept)
+        elif kept not in seen:
+            seen.add(kept)
+            if _is_maximal(list(kept), [f for f in facets if f not in kept], t, 1):
+                yield list(kept)
+
+
+def _maximal_conditions_by_cores(facets, t, k):
+    """
+    k quelconque. Une condition soluble évite une facette de chaque noyau insoluble :
+    on branche sur la première facette du noyau absente de la condition. Les facettes
+    précédentes sont alors imposées, donc chaque condition n'est produite qu'une fois.
+    """
+    cores = []
+
+    def search(forced, removed):
+        kept = [f for f in facets if f not in removed]
+        core = next((c for c in cores if not c & removed), None)
+        if core is None:
+            if is_solvable(kept, t, k):
+                if _is_maximal(kept, removed, t, k):
+                    yield kept
+                return
+            core = _insoluble_core(kept, t, k)
+            cores.append(core)
+        for facet in sorted(core - forced, key=sorted):
+            yield from search(forced, removed | {facet})
+            forced = forced | {facet}
+            if not is_solvable(forced, t, k):
+                return
+
+    yield from search(frozenset(), frozenset())
+
+
+def all_maximal_conditions(complex_, t, k):
+    """Génère toutes les conditions maximales pour l'inclusion, une seule fois chacune."""
+    facets = _facets(complex_)
+    if k > t:
+        return iter([facets])
+    if k == 1:
+        return _maximal_consensus_conditions(facets, t)
+    return _maximal_conditions_by_cores(facets, t, k)

@@ -1,4 +1,5 @@
 import argparse
+import itertools
 import time
 import json
 import os
@@ -8,7 +9,8 @@ from topology.pseudosphere import generate_full_pseudosphere, pseudosphere_facet
 from topology.protocol_complex import generate_u_complex
 from solvers.ordering import get_normal_order, get_optimized_order
 from solvers.backtracking import BacktrackingSolver
-from solvers.fast_solver import is_solvable, count_consensus_solutions, largest_condition
+from solvers.fast_solver import (is_solvable, count_consensus_solutions, largest_condition,
+                                 all_maximal_conditions)
 from tree.json_tree import build_derivation_tree, save_tree_to_json
 from tree.drawer import draw_derivation_tree
 
@@ -16,10 +18,11 @@ def main():
     parser = argparse.ArgumentParser(description="Exploration Topologique - k-set Agreement (Stage)")
     
     # Modes d'exécution pour tes deux missions de stage
-    parser.add_argument('--mode', choices=['solve', 'compare', 'maximal'], required=True, 
+    parser.add_argument('--mode', choices=['solve', 'compare', 'maximal', 'largest'], required=True, 
                         help="solve: Décide si l'instance est soluble (solveur rapide) | "
                              "compare: Compare Standard, Optimisé et solveur rapide (Mission 1) | "
-                             "maximal: Cherche une plus grande condition soluble (Mission 2)")
+                             "maximal: Liste toutes les conditions maximales (Mission 2) | "
+                             "largest: Cherche une seule condition soluble de taille maximum")
     
     # Paramètres topologiques
     parser.add_argument('-n', type=int, default=2, help="Dimension topologique (Ex: n=2 -> 3 processus)")
@@ -27,6 +30,9 @@ def main():
     parser.add_argument('-k', type=int, default=1, help="Niveau d'accord max (k)")
     parser.add_argument('-v', type=int, default=None, help="Nombre de valeurs (Par défaut: n+1)")
     
+    parser.add_argument('--limit', type=int, default=100000,
+                        help="maximal: arrête la liste après ce nombre de conditions (0 = sans limite)")
+
     args = parser.parse_args()
 
     # Configuration initiale
@@ -161,9 +167,56 @@ def main():
         draw_derivation_tree(tree_opt, optimized_order, "tree_outputs/tree_optimized")
 
     # =========================================================================
-    # MISSION 2 : Recherche des Conditions Maximales
+    # MISSION 2 : Toutes les conditions maximales
     # =========================================================================
     elif args.mode == 'maximal':
+        print("\n[2] Énumération de toutes les conditions maximales K...")
+        start_time = time.perf_counter()
+        # Une condition de plus que la limite : permet de savoir si la liste est complète
+        found = list(itertools.islice(all_maximal_conditions(pseudosphere, args.t, args.k),
+                                      args.limit + 1 if args.limit else None))
+        elapsed = time.perf_counter() - start_time
+        complete = not args.limit or len(found) <= args.limit
+        if not complete:
+            found = found[:args.limit]
+
+        # Une facette s'écrit comme la suite des valeurs proposées par P0, P1, ..., Pn
+        separator = "" if num_values <= 10 else ","
+        conditions = [sorted(separator.join(str(val) for _, val in sorted(f)) for f in K) for K in found]
+        conditions.sort(key=lambda c: (-len(c), c))
+        sizes = {size: len(list(group)) for size, group in itertools.groupby(conditions, key=len)}
+
+        print(f"    -> Temps : {elapsed:.4f} sec")
+        if complete:
+            print(f"    -> {len(conditions)} conditions maximales (liste complète)")
+        else:
+            print(f"    -> LISTE INCOMPLÈTE : arrêt après {args.limit} conditions (voir --limit)")
+        for size, count in sizes.items():
+            print(f"       {count} de taille {size} sur {len(pseudosphere)}")
+        if len(conditions) <= 30:
+            for condition in conditions:
+                print(f"       {len(condition)} : {' '.join(condition)}")
+
+        os.makedirs("json_logs", exist_ok=True)
+        filename = f"json_logs/all_maximal_n{args.n}_t{args.t}_k{args.k}_v{num_values}.json"
+        header = {
+            "parameters": {"n": args.n, "t": args.t, "k": args.k, "values": values},
+            "pseudosphere_facets": len(pseudosphere),
+            "complete": complete,
+            "count": len(conditions),
+            "count_by_size": sizes
+        }
+        with open(filename, "w", encoding="utf-8") as f:
+            # Une condition par ligne, pour que le fichier reste lisible
+            f.write(json.dumps(header, indent=4)[:-2] + ',\n    "maximal_conditions": [\n')
+            f.write(",\n".join("        " + json.dumps(c) for c in conditions))
+            f.write("\n    ]\n}\n")
+        print(f" Terminé ! Liste écrite dans : {filename}")
+
+    # =========================================================================
+    # Une seule condition de taille maximum
+    # =========================================================================
+    elif args.mode == 'largest':
         print("\n[2] Recherche d'une plus grande condition soluble K...")
         start_time = time.time()
         
@@ -176,7 +229,7 @@ def main():
         # --- Génération du Rapport JSON ---
         report = {
             "experiment_info": {
-                "mode": "maximal_conditions",
+                "mode": "largest_condition",
                 "parameters": {"n": args.n, "t": args.t, "k": args.k, "values": values}
             },
             "performance": {

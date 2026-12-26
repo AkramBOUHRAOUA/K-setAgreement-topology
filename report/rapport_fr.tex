@@ -27,7 +27,7 @@
 
 Dans un second temps, ce solveur optimisé a été utilisé comme moteur de calcul pour la recherche fondamentale. En concevant un algorithme d'exploration \og Top-Down \fg{} exploitant la monotonie géométrique (retrait progressif de simplexes propres de la pseudosphère), j'ai exploré expérimentalement certaines limites de calculabilité du système. Pour un système à 3 processus ($n=2$) tolérant $t=1$ crash et cherchant un consensus binaire ($k=1$), les premières conditions solubles apparaissent après le retrait de 3 simplexes propres de $\Ps$ : les plus grandes conditions solubles en contiennent 5 sur 8.
 
-\textbf{Prolongement :} Cette version ajoute un résultat obtenu après le stage. Pour le consensus ($k=1$), le retour arrière est inutile : la solubilité se lit sur les composantes connexes de $U(t,n,K)$, en temps polynomial en la taille de ce complexe. Pour deux valeurs, une plus grande condition soluble se calcule par un couplage maximum dans un graphe biparti.
+\textbf{Prolongement :} Cette version ajoute un résultat obtenu après le stage. Pour le consensus ($k=1$), le retour arrière est inutile : la solubilité se lit sur les composantes connexes de $U(t,n,K)$, en temps polynomial en la taille de ce complexe. Pour deux valeurs, une plus grande condition soluble se calcule par un couplage maximum dans un graphe biparti. La liste de toutes les conditions maximales s'obtient à partir du même graphe.
 
 \medskip\noindent\textbf{Mots-clés :} \emph{Systèmes Distribués, Géométrie Combinatoire, $k$-Set Agreement, Complexe Simplicial, Optimisation Algorithmique, CSP, Heuristique, Composantes Connexes, Couplage Biparti.}
 \newpage{\footnotesize\setlength{\parskip}{-1pt}\tableofcontents}\newpage
@@ -267,7 +267,9 @@ On note $\val(\sigma)$ l'ensemble des valeurs présentes dans une vue $\sigma$ :
 \subsection{Cas $k=1$ : composantes connexes}
 \begin{theoreme}\label{th:comp}Pour $k=1$, $K$ est soluble si et seulement si, pour chaque composante connexe $C$ de $U(t,n,K)$, l'intersection $D_C=\bigcap_{\sigma\in C}\val(\sigma)$ est non vide. Le nombre de fonctions $\delta$ valides est $\prod_C|D_C|$.\end{theoreme}
 \begin{proof}Pour $k=1$, les simplexes de $\skel^0(\I)$ sont des sommets : deux vues d'une même chaîne reçoivent la même valeur. De proche en proche, $\delta$ est constante sur chaque composante connexe, et cette constante doit appartenir au domaine de toutes ses vues, donc à $D_C$. Réciproquement, choisir pour chaque composante une valeur de $D_C$ donne une fonction simpliciale valide. Ces choix sont indépendants, d'où le produit.\end{proof}
-Il n'est même pas nécessaire de construire $U(t,n,K)$.
+\begin{figure}[ht]\centering\includegraphics[width=.95\textwidth]{why_it_works_fr}
+\caption{Le théorème~\ref{th:comp} sur le cas $n=2$, $t=1$, $k=1$ à deux valeurs. Chaque coin est une facette (011 : $P_0$ propose 0, $P_1$ et $P_2$ proposent 1), chaque carré une vue où il manque un processus.}\label{fig:pourquoi}\end{figure}
+La figure~\ref{fig:pourquoi} illustre ce résultat : il suffit de regarder si les vues d'une même composante ont une valeur en commun. Il n'est même pas nécessaire de construire $U(t,n,K)$.
 \begin{lemme}Les composantes connexes de $U(t,n,K)$ et les ensembles $D_C$ sont déterminés par les facettes de $K$ et leurs vues minimales.\end{lemme}
 \begin{proof}Toute vue $\tau$ d'une facette $\sigma$ contient une vue minimale $\mu$ de $\sigma$, et $\mu\subseteq\tau\subseteq\sigma$ est une chaîne : $\tau$, $\mu$ et $\sigma$ sont dans la même composante. Deux facettes ayant une vue commune ont donc une vue minimale commune. De plus $\val(\mu)\subseteq\val(\tau)$, donc $\tau$ ne restreint pas l'intersection.\end{proof}
 L'algorithme parcourt les facettes, et réunit par une structure \emph{union-find} celles qui partagent une vue minimale.
@@ -296,20 +298,40 @@ On construit le \textbf{graphe des conflits} $G$ : ses nœuds sont les couples $
 \paragraph{Deux valeurs.} Toute arête relie un nœud qui décide 0 à un nœud qui décide 1 : $G$ est \textbf{biparti}. D'après le théorème de König, la taille maximum d'un stable est le nombre de nœuds moins la taille d'un couplage maximum. L'algorithme de Hopcroft-Karp calcule ce couplage, et le stable s'en déduit, en temps polynomial en la taille de $G$.
 \paragraph{Trois valeurs ou plus.} Le graphe n'est plus biparti. Le module utilise alors une recherche exacte de stable maximum, exponentielle dans le pire cas.
 
+\subsection{Toutes les conditions maximales}\label{sec:toutes}
+Le but de l'exploration est d'obtenir \emph{toutes} les conditions maximales de la définition~\ref{def:max}, et pas seulement les plus grandes. Le théorème~\ref{th:stable} le permet aussi.
+\begin{proposition}Pour $k=1$, toute condition maximale est l'ensemble des facettes d'un stable de $G$ maximal pour l'inclusion. Si chaque facette ne peut décider qu'une seule valeur, la réciproque est vraie.\end{proposition}
+\begin{proof}Soit $K$ une condition maximale. Elle correspond à un stable de $G$, que l'on complète en un stable maximal $S$. Les facettes de $S$ forment une condition soluble contenant $K$, donc égale à $K$. Réciproquement, supposons un seul nœud par facette et soit $S$ un stable maximal. Si l'on pouvait ajouter une facette $\sigma$ à sa condition, le stable associé contiendrait $S$ et le nœud de $\sigma$, ce qui contredit la maximalité de $S$.\end{proof}
+Le module énumère donc les stables maximaux de $G$ par l'algorithme de Bron-Kerbosch. Quand une facette peut décider plusieurs valeurs, une même condition peut apparaître plusieurs fois, ou ne pas être maximale : le module élimine les doublons et vérifie qu'aucune facette ne peut être ajoutée.
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{enumeration_time_fr}
+\caption{Temps pour lister toutes les conditions maximales. L'ancienne méthode est mesurée une fois et arrêtée à 45 s ; la nouvelle est une médiane de 5 mesures. Les deux trouvent le même nombre de conditions quand l'ancienne termine.}\label{fig:enum}\end{figure}
+\begin{table}[ht]\centering\begin{tabular}{cccrl}\toprule
+$n$&$t$&valeurs&conditions&nombre $\times$ taille\\\midrule
+2&1&2&5&2 $\times$ 5, 3 $\times$ 4\\
+2&1&3&125&8 $\times$ 12, 36 $\times$ 11, 54 $\times$ 10, 27 $\times$ 9\\
+2&1&4&15\,625&de 64 $\times$ 22 à 729 $\times$ 16\\
+3&1&2&81&2 $\times$ 12, 13 $\times$ 10, 36 $\times$ 9, 30 $\times$ 8\\
+3&2&2&6&2 $\times$ 6, 4 $\times$ 4\\\bottomrule
+\end{tabular}\caption{Nombre de conditions maximales de la pseudosphère complète pour $k=1$.}\end{table}
+
+Le nombre de conditions maximales peut lui-même exploser, et aucune méthode ne peut les lister plus vite qu'elle ne les écrit. Pour $n=4$, $t=1$ et deux valeurs, plus de $28\,000$ conditions ont été trouvées en 40 s sans atteindre la fin.
+
 \subsection{Retour sur le cas du rapport}\label{sec:exemple}
 \begin{figure}[ht]\centering\figconflits{décide}
 \caption{Graphe des conflits pour $n=2$, $t=1$, $k=1$ et deux valeurs. Le nœud 001 représente la facette où $P_0$ et $P_1$ proposent 0 et $P_2$ propose 1. En bleu, les facettes qui ne peuvent décider que 0 ; en orange, celles qui ne peuvent décider que 1.}\label{fig:conflits}\end{figure}
-Pour $n=2$, $t=1$ et deux valeurs, chaque facette ne peut décider que sa valeur majoritaire : $G$ a 8 nœuds (figure~\ref{fig:conflits}). Les facettes 000 et 111 sont sans conflit, et les six autres forment un cycle de longueur 6. Un stable maximum de ce cycle contient 3 nœuds, d'où $2+3=5$ facettes : on retrouve sans énumération le résultat de la section~\ref{sec:resmax}. Les stables maximaux pour l'inclusion d'un cycle de longueur 6 sont au nombre de cinq : deux de taille 3 et trois de taille 2 (les paires de nœuds opposés). Ce sont exactement les deux conditions maximales de taille 5 et les trois de taille 4.
+Pour $n=2$, $t=1$ et deux valeurs, chaque facette ne peut décider que sa valeur majoritaire : $G$ a 8 nœuds (figure~\ref{fig:conflits}). Les facettes 000 et 111 sont sans conflit, et les six autres forment un cycle de longueur 6. Un stable maximum de ce cycle contient 3 nœuds, d'où $2+3=5$ facettes : on retrouve sans énumération le résultat de la section~\ref{sec:resmax}. Les stables maximaux pour l'inclusion d'un cycle de longueur 6 sont au nombre de cinq : deux de taille 3 et trois de taille 2 (les paires de nœuds opposés). Ce sont exactement les deux conditions maximales de taille 5 et les trois de taille 4 (figure~\ref{fig:cinq}).
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{all_maximal_conditions_fr}
+\caption{Les cinq conditions maximales pour $n=2$, $t=1$, $k=1$ et deux valeurs.}\label{fig:cinq}\end{figure}
 
 \subsection{Cas $2\le k\le t$ : une recherche mieux guidée}
 Une chaîne peut ici porter plusieurs valeurs, et l'argument des composantes connexes ne s'applique plus. Je n'ai ni algorithme polynomial ni preuve de NP-difficulté pour ce cas. Le module conserve une recherche, avec deux améliorations.
 \begin{itemize}
 \item \textbf{Propagation.} Dès que $k$ valeurs distinctes sont fixées sur une chaîne, les domaines de ses autres vues sont réduits à ces $k$ valeurs. Le solveur choisit ensuite une vue de petit domaine, en privilégiant les chaînes qui ont déjà causé des échecs.
-\item \textbf{Noyaux insolubles.} Pour la plus grande condition, le solveur extrait des ensembles de facettes insolubles minimaux. D'après la monotonie (théorème~\ref{th:mono}), toute condition soluble évite au moins une facette de chaque noyau. Il retire donc un plus petit ensemble de facettes touchant tous les noyaux connus. Si le reste est soluble, il est de taille maximum ; sinon il fournit un nouveau noyau.
+\item \textbf{Noyaux insolubles.} Pour la plus grande condition, le solveur extrait des ensembles de facettes insolubles minimaux. D'après la monotonie (théorème~\ref{th:mono}), toute condition soluble évite au moins une facette de chaque noyau. Il retire donc un plus petit ensemble de facettes touchant tous les noyaux connus. Si le reste est soluble, il est de taille maximum ; sinon il fournit un nouveau noyau. Pour lister toutes les conditions maximales, il branche sur la facette manquante de chaque noyau, de façon à produire chaque condition une seule fois. Pour $n=2$, $t=2$, $k=2$ et trois valeurs, il existe une unique condition maximale, de taille 21 : on retire les six facettes où les trois valeurs sont toutes différentes.
 \end{itemize}
 
 \subsection{Validation et résultats}
-Le nouveau solveur a été comparé à celui du stage par \texttt{tests/check\_fast\_solver.py}. Les réponses sont identiques sur toutes les conditions du cas $n=2$ à deux valeurs, pour $t\in\{1,2\}$ et $k\in\{1,2,3\}$, soit $1\,536$ instances, ainsi que sur des conditions aléatoires plus grandes. Dans ces tirages, les cas où le solveur d'origine dépasse une seconde ne sont pas comparés ; ils concernent surtout $k=2$, qui est donc le cas le moins vérifié. Le nombre de solutions donné par le théorème~\ref{th:comp} a aussi été confirmé sur 300 conditions aléatoires.
+Le nouveau solveur a été comparé à celui du stage par \texttt{tests/check\_fast\_solver.py}. Les réponses sont identiques sur toutes les conditions du cas $n=2$ à deux valeurs, pour $t\in\{1,2\}$ et $k\in\{1,2,3\}$, soit $1\,536$ instances, ainsi que sur des conditions aléatoires plus grandes. Dans ces tirages, les cas où le solveur d'origine dépasse une seconde ne sont pas comparés ; ils concernent surtout $k=2$, qui est donc le cas le moins vérifié. Le nombre de solutions donné par le théorème~\ref{th:comp} a aussi été confirmé sur 300 conditions aléatoires. Enfin, \texttt{tests/\allowbreak check\_all\_maximal.py} compare les listes de conditions maximales à une énumération brute de tous les sous-ensembles, pour $n=2$ à deux valeurs et sur 90 sous-complexes aléatoires.
 \begin{figure}[ht]\centering\includegraphics[width=\textwidth]{fast_solver_scaling_fr}
 \caption{Temps de calcul sur des pseudosphères complètes, médiane de 3 mesures, échelles logarithmiques. Les méthodes du stage sont interrompues au-delà de 30 s.}\label{fig:echelle}\end{figure}
 
