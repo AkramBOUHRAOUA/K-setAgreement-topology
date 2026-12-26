@@ -1,6 +1,6 @@
 {
     "experiment_info": {
-        "mode": "maximal_conditions",
+        "mode": "largest_condition",
         "parameters": {
             "n": 2,
             "t": 1,

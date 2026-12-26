@@ -26,7 +26,7 @@
 
 Second, this optimised solver was used as a computing engine for fundamental research. By designing a ``Top-Down'' exploration algorithm that exploits geometric monotonicity (progressively removing proper simplices from the pseudosphere), I experimentally explored some computability limits of the system. For a system of 3 processes ($n=2$) tolerating $t=1$ crash and seeking binary consensus ($k=1$), the first solvable conditions appear after removing 3 proper simplices from $\Ps$: the largest solvable conditions contain 5 out of 8.
 
-\textbf{Extension:} This version adds a result obtained after the internship. For consensus ($k=1$), backtracking is unnecessary: solvability can be read off the connected components of $U(t,n,K)$, in time polynomial in the size of that complex. For two values, a largest solvable condition is given by a maximum matching in a bipartite graph.
+\textbf{Extension:} This version adds a result obtained after the internship. For consensus ($k=1$), backtracking is unnecessary: solvability can be read off the connected components of $U(t,n,K)$, in time polynomial in the size of that complex. For two values, a largest solvable condition is given by a maximum matching in a bipartite graph. The list of all maximal conditions is obtained from the same graph.
 
 \medskip\noindent\textbf{Keywords:} \emph{Distributed Systems, Combinatorial Geometry, $k$-Set Agreement, Simplicial Complex, Algorithmic Optimisation, CSP, Heuristic, Connected Components, Bipartite Matching.}
 \newpage{\footnotesize\setlength{\parskip}{-1pt}\tableofcontents}\newpage
@@ -266,7 +266,9 @@ We write $\val(\sigma)$ for the set of values present in a view $\sigma$: this i
 \subsection{Case $k=1$: connected components}
 \begin{theorem}\label{th:comp}For $k=1$, $K$ is solvable if and only if, for every connected component $C$ of $U(t,n,K)$, the intersection $D_C=\bigcap_{\sigma\in C}\val(\sigma)$ is non-empty. The number of valid maps $\delta$ is $\prod_C|D_C|$.\end{theorem}
 \begin{proof}For $k=1$, the simplices of $\skel^0(\I)$ are vertices, so two views in the same chain receive the same value. Step by step, $\delta$ is constant on each connected component, and this constant must belong to the domain of all its views, hence to $D_C$. Conversely, choosing a value of $D_C$ for each component gives a valid simplicial map. These choices are independent, which gives the product.\end{proof}
-It is not even necessary to build $U(t,n,K)$.
+\begin{figure}[ht]\centering\includegraphics[width=.95\textwidth]{why_it_works_en}
+\caption{Theorem~\ref{th:comp} on the case $n=2$, $t=1$, $k=1$ with two values. Each corner is a facet (011: $P_0$ proposes 0, $P_1$ and $P_2$ propose 1), each square a view with one process missing.}\label{fig:why}\end{figure}
+Figure~\ref{fig:why} illustrates this result: it is enough to check whether the views of a component have a value in common. It is not even necessary to build $U(t,n,K)$.
 \begin{lemma}The connected components of $U(t,n,K)$ and the sets $D_C$ are determined by the facets of $K$ and their minimal views.\end{lemma}
 \begin{proof}Every view $\tau$ of a facet $\sigma$ contains a minimal view $\mu$ of $\sigma$, and $\mu\subseteq\tau\subseteq\sigma$ is a chain: $\tau$, $\mu$ and $\sigma$ are in the same component. Two facets that share a view therefore share a minimal view. Moreover $\val(\mu)\subseteq\val(\tau)$, so $\tau$ does not restrict the intersection.\end{proof}
 The algorithm goes through the facets and uses a \emph{union-find} structure to merge those that share a minimal view.
@@ -295,20 +297,40 @@ We build the \textbf{conflict graph} $G$: its nodes are the pairs $(\sigma,d)$ a
 \paragraph{Two values.} Every edge joins a node that decides 0 to a node that decides 1, so $G$ is \textbf{bipartite}. By König's theorem, the maximum size of an independent set is the number of nodes minus the size of a maximum matching. The Hopcroft-Karp algorithm computes this matching, and the independent set follows, in time polynomial in the size of $G$.
 \paragraph{Three values or more.} The graph is no longer bipartite. The module then uses an exact search for a maximum independent set, exponential in the worst case.
 
+\subsection{All maximal conditions}\label{sec:all}
+The goal of the exploration is to obtain \emph{all} the maximal conditions of Definition~\ref{def:max}, not only the largest ones. Theorem~\ref{th:stable} makes this possible too.
+\begin{proposition}For $k=1$, every maximal condition is the set of facets of an inclusion-maximal independent set of $G$. If each facet can decide only one value, the converse holds.\end{proposition}
+\begin{proof}Let $K$ be a maximal condition. It corresponds to an independent set of $G$, which we extend to a maximal one, $S$. The facets of $S$ form a solvable condition containing $K$, hence equal to $K$. Conversely, assume one node per facet and let $S$ be a maximal independent set. If a facet $\sigma$ could be added to its condition, the associated independent set would contain $S$ and the node of $\sigma$, contradicting the maximality of $S$.\end{proof}
+The module therefore enumerates the maximal independent sets of $G$ with the Bron-Kerbosch algorithm. When a facet can decide several values, the same condition may appear several times, or may not be maximal: the module removes duplicates and checks that no facet can be added.
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{enumeration_time_en}
+\caption{Time to list every maximal condition. The old method is measured once and stopped after 45 s; the new one is a median of 5 runs. Both find the same number of conditions whenever the old one finishes.}\label{fig:enum}\end{figure}
+\begin{table}[ht]\centering\begin{tabular}{cccrl}\toprule
+$n$&$t$&values&conditions&number $\times$ size\\\midrule
+2&1&2&5&2 $\times$ 5, 3 $\times$ 4\\
+2&1&3&125&8 $\times$ 12, 36 $\times$ 11, 54 $\times$ 10, 27 $\times$ 9\\
+2&1&4&15{,}625&from 64 $\times$ 22 to 729 $\times$ 16\\
+3&1&2&81&2 $\times$ 12, 13 $\times$ 10, 36 $\times$ 9, 30 $\times$ 8\\
+3&2&2&6&2 $\times$ 6, 4 $\times$ 4\\\bottomrule
+\end{tabular}\caption{Number of maximal conditions of the full pseudosphere for $k=1$.}\end{table}
+
+The number of maximal conditions can itself explode, and no method can list them faster than it writes them. For $n=4$, $t=1$ and two values, more than $28{,}000$ conditions were found in 40 s without reaching the end.
+
 \subsection{Back to the case studied in the report}\label{sec:example}
 \begin{figure}[ht]\centering\figconflits{decides}
 \caption{Conflict graph for $n=2$, $t=1$, $k=1$ and two values. Node 001 is the facet where $P_0$ and $P_1$ propose 0 and $P_2$ proposes 1. Blue: facets that can only decide 0. Orange: facets that can only decide 1.}\label{fig:conflicts}\end{figure}
-For $n=2$, $t=1$ and two values, each facet can only decide its majority value, so $G$ has 8 nodes (Figure~\ref{fig:conflicts}). Facets 000 and 111 have no conflict, and the other six form a cycle of length 6. A maximum independent set of this cycle has 3 nodes, hence $2+3=5$ facets: this recovers the result of Section~\ref{sec:resmax} without any enumeration. A cycle of length 6 has five inclusion-maximal independent sets: two of size 3 and three of size 2 (the pairs of opposite nodes). These are exactly the two maximal conditions of size 5 and the three of size 4.
+For $n=2$, $t=1$ and two values, each facet can only decide its majority value, so $G$ has 8 nodes (Figure~\ref{fig:conflicts}). Facets 000 and 111 have no conflict, and the other six form a cycle of length 6. A maximum independent set of this cycle has 3 nodes, hence $2+3=5$ facets: this recovers the result of Section~\ref{sec:resmax} without any enumeration. A cycle of length 6 has five inclusion-maximal independent sets: two of size 3 and three of size 2 (the pairs of opposite nodes). These are exactly the two maximal conditions of size 5 and the three of size 4 (Figure~\ref{fig:five}).
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{all_maximal_conditions_en}
+\caption{The five maximal conditions for $n=2$, $t=1$, $k=1$ and two values.}\label{fig:five}\end{figure}
 
 \subsection{Case $2\le k\le t$: a better guided search}
 Here a chain can carry several values, and the connected component argument no longer applies. I have neither a polynomial algorithm nor a proof of NP-hardness for this case. The module still searches, with two improvements.
 \begin{itemize}
 \item \textbf{Propagation.} As soon as $k$ distinct values are fixed on a chain, the domains of its other views are reduced to these $k$ values. The solver then picks a view with a small domain, favouring chains that have already caused failures.
-\item \textbf{Insoluble cores.} For the largest condition, the solver extracts minimal unsolvable sets of facets. By monotonicity (Theorem~\ref{th:mono}), every solvable condition avoids at least one facet of each core. The solver therefore removes a smallest set of facets that hits all known cores. If what remains is solvable, it has maximum size; otherwise it yields a new core.
+\item \textbf{Insoluble cores.} For the largest condition, the solver extracts minimal unsolvable sets of facets. By monotonicity (Theorem~\ref{th:mono}), every solvable condition avoids at least one facet of each core. The solver therefore removes a smallest set of facets that hits all known cores. If what remains is solvable, it has maximum size; otherwise it yields a new core. To list all maximal conditions, it branches on the facet missing from each core, in a way that produces each condition only once. For $n=2$, $t=2$, $k=2$ and three values, there is a single maximal condition, of size 21: the six facets where the three values are all different are removed.
 \end{itemize}
 
 \subsection{Validation and results}
-The new solver was compared with the one from the internship using the script \texttt{tests/\allowbreak check\_\allowbreak fast\_\allowbreak solver.py}. The answers are identical on all conditions for $n=2$ with two values, for $t\in\{1,2\}$ and $k\in\{1,2,3\}$, which makes $1{,}536$ instances, and on larger random conditions. In these random tests, cases where the original solver takes more than one second are not compared; most of them have $k=2$, which is therefore the least verified case. The number of solutions given by Theorem~\ref{th:comp} was also confirmed on 300 random conditions.
+The new solver was compared with the one from the internship using the script \texttt{tests/\allowbreak check\_\allowbreak fast\_\allowbreak solver.py}. The answers are identical on all conditions for $n=2$ with two values, for $t\in\{1,2\}$ and $k\in\{1,2,3\}$, which makes $1{,}536$ instances, and on larger random conditions. In these random tests, cases where the original solver takes more than one second are not compared; most of them have $k=2$, which is therefore the least verified case. The number of solutions given by Theorem~\ref{th:comp} was also confirmed on 300 random conditions. Finally, \texttt{tests/\allowbreak check\_all\_maximal.py} compares the lists of maximal conditions with a brute-force enumeration of all subsets, for $n=2$ with two values and on 90 random subcomplexes.
 \begin{figure}[ht]\centering\includegraphics[width=\textwidth]{fast_solver_scaling_en}
 \caption{Computing time on full pseudospheres, median of 3 runs, logarithmic scales. The internship methods are stopped after 30 s.}\label{fig:scale}\end{figure}
 
