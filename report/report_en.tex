@@ -1,0 +1,357 @@
+\documentclass[12pt]{article}
+\input{commun}
+\usepackage[english]{babel}
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\hypersetup{pdftitle={Internship Report - k-Set Agreement (revised version)},pdfauthor={Akram Bouhraoua}}
+\begin{document}
+\begin{titlepage}\centering
+\vspace*{1.5cm}{\Large\bfseries Aix-Marseille Université\par}\vspace{.5cm}{\large Bachelor's Degree in Computer Science (Licence Informatique)\par}
+\vspace{2.5cm}{\LARGE\bfseries Internship Report\par}\vspace{.6cm}
+{\Large\bfseries Enumerating Solutions to the $k$-Set Agreement Problem in $t$-Resilient Models\par}
+\vspace{2.2cm}{\large\textbf{Presented by:}\\Akram BOUHRAOUA\par}
+\vspace{1.4cm}{\large\textbf{Supervised by:}\\Yannis COUTOULY\\Laboratoire d'Informatique et Systèmes\par}
+\vfill{\large Academic Year 2025 - 2026\par}\vspace{.4cm}
+{Revised version, December 2026, translated from French. Section~\ref{sec:fast} was written after the internship; corrections are listed in Appendix~\ref{sec:changes}.\par}
+\end{titlepage}
+
+\section*{Abstract}\addcontentsline{toc}{section}{Abstract}
+\textbf{Context:} Asynchronous distributed systems face strong uncertainty, largely because machines can fail unpredictably (the $t$-resilient failure model). Since strict consensus is mathematically impossible under these conditions, fundamental research studies relaxed problems such as \emph{$k$-Set Agreement}. In recent years, combinatorial geometry has become an important theoretical framework for distributed computability: the states of the network are modelled by geometric objects (simplicial complexes), and solving the agreement problem becomes the search for a valid colouring of these multidimensional structures.
+
+\textbf{Subject:} This internship, carried out in the DALGO team of the Laboratoire d'Informatique et Systèmes (LIS), aimed at the algorithmic enumeration of solutions to the \emph{$k$-Set Agreement} problem. One of the main difficulties is the size and complexity of the simplicial complexes involved. Classical approaches (naive backtracking) systematically got lost in them, causing a combinatorial explosion of computing time and exhausting memory before the geometric theorems could even be checked.
+
+\textbf{Solution and achievements:} To reduce this computational cost, my work was organised around two technical missions. First, I modelled the geometric search as a Constraint Satisfaction Problem (CSP) supported by a robust software architecture. I designed and implemented a hybrid \textbf{geometric heuristic} combining grouping by maximal simplices (\emph{Simplex-First}) with ordering by domain size (\emph{Smallest-Domain}). By applying the \emph{Fail-First} principle, the algorithm detects constraint violations earlier, which strongly reduces the number of branches explored on the instances studied.
+
+Second, this optimised solver was used as a computing engine for fundamental research. By designing a ``Top-Down'' exploration algorithm that exploits geometric monotonicity (progressively removing proper simplices from the pseudosphere), I experimentally explored some computability limits of the system. For a system of 3 processes ($n=2$) tolerating $t=1$ crash and seeking binary consensus ($k=1$), the first solvable conditions appear after removing 3 proper simplices from $\Ps$: the largest solvable conditions contain 5 out of 8.
+
+\textbf{Extension:} This version adds a result obtained after the internship. For consensus ($k=1$), backtracking is unnecessary: solvability can be read off the connected components of $U(t,n,K)$, in time polynomial in the size of that complex. For two values, a largest solvable condition is given by a maximum matching in a bipartite graph.
+
+\medskip\noindent\textbf{Keywords:} \emph{Distributed Systems, Combinatorial Geometry, $k$-Set Agreement, Simplicial Complex, Algorithmic Optimisation, CSP, Heuristic, Connected Components, Bipartite Matching.}
+\newpage{\footnotesize\setlength{\parskip}{-1pt}\tableofcontents}\newpage
+
+\section{Introduction}
+\subsection{Host laboratory and context}
+The work presented in this report was carried out at the \textbf{Laboratoire d'Informatique et Systèmes (LIS)}, on the Luminy campus in Marseille. The internship was supervised by \textbf{Yannis Coutouly}, within the \textbf{DALGO} team (\emph{Données, Algorithmique et Géométrie}: data, algorithms and geometry), whose research includes geometric approaches to distributed computing.
+
+The internship is part of a research project on the limits of computability in asynchronous distributed systems. More precisely, it analyses distributed computing problems with tools from combinatorial geometry. These approaches model the execution states of a distributed system with mathematical structures such as simplicial complexes, which are widely used in the scientific literature of the field. The general goal is to better characterise the conditions under which certain distributed problems can be solved, despite the constraints of asynchrony and known theoretical limits.
+
+\subsection{Informal presentation of the field}
+To get an intuition for distributed computing, imagine a group of coordinators who must agree on a common plan of action. They cannot speak to each other. All they have is a central notice board. Each coordinator works at their own pace: they pin their information to the board, then immediately take a photograph of its current state. Because of unpredictable travel times, a very fast coordinator will photograph an almost empty board, while another who arrives later will see their colleagues' messages. The problem is to design a set of rules that lets these actors reach a consistent final decision (an agreement) using only these asynchronous and asymmetric photographs.
+
+\subsection{Formal context and the problem of failures}
+In real computer systems, these entities are computing processes. Network asynchrony makes the order in which tasks run completely unpredictable. On top of this uncertainty about timing come hardware or software failures: one or more processes may silently stop at any moment (\emph{crashes}). The system must then be designed to keep working and reach a partial agreement despite these permanent interruptions. This resilience challenge is at the heart of the theory of distributed computability.
+
+\subsection{Goals of the internship}
+The main goal of this internship is to design a tool that enumerates solutions to a specific agreement problem called $k$-Set Agreement. Given the immense space of possible executions, the research was organised around two technical missions:
+\begin{enumerate}
+\item Building an optimised algorithmic solver, able to translate the geometric constraints of the network into a decidable computing problem without succumbing to combinatorial explosion.
+\item Using this tool to explore and map the maximal initial configurations that allow a faulty system to reach agreement.
+\end{enumerate}
+
+\subsection{Outline}
+Section 2 sets the formal framework by defining the fundamental concepts of distributed systems. Section 3 presents their modelling through combinatorial geometry and the equivalence between distributed agreement and simplicial colouring. Section 4 details the software architecture of the solver and the formulation of the search as a constraint satisfaction problem. Section 5 presents the optimisation of this solver through a geometric heuristic. Section 6 evaluates it experimentally. Section 7 uses the optimised tool to explore maximal computability conditions. Section 8, added after the internship, explains how to do without backtracking when $k=1$. Section 9 concludes and suggests future work. Finally, Section 10 is a personal assessment of this research internship.
+
+\section{Definitions and Fundamental Concepts}
+This section formally defines the entities, communication models and algorithmic problems addressed.
+
+\subsection{Distributed systems and asynchrony}
+A \textbf{distributed system} is a finite set of $n+1$ independent processes, written $\Pi_n=\{p_0,p_1,\dots,p_n\}$. These processes share no global clock. The system is \textbf{asynchronous}: the time a process needs to execute an instruction is arbitrary (finite but unbounded). It is \textbf{$t$-resilient} if it can keep working despite the failure (permanent stop) of at most $t$ processes.
+
+\subsection{Communication model and Immediate Snapshot}
+In this study, processes communicate through a shared memory built around an \textbf{Immediate Snapshot} (IS) object. This model relies on an atomic operation that groups two consecutive, indivisible actions:
+\begin{itemize}
+\item \textbf{Write:} the process puts its value or internal state into the shared memory.
+\item \textbf{Read (Snapshot):} the process instantly captures the whole content of the memory at a precise moment.
+\end{itemize}
+Asynchronous concurrency allows several processes to execute this IS operation simultaneously.
+
+\subsection{Local and global states}
+\begin{itemize}
+\item The \textbf{local state} of a process is its initial value combined with all the information it gathered when executing its \emph{snapshot} operation.
+\item The \textbf{global state} (or configuration) of the system is the union of the local states of a given subset of processes that have interacted.
+\end{itemize}
+
+\subsection{Distributed tasks, consensus and $k$-Set Agreement}
+A \textbf{distributed task} is a formal problem defined by a triple $(\mathcal I,\mathcal O,\Delta)$, where $\mathcal I$ is the set of input configurations, $\mathcal O$ the set of allowed output configurations, and $\Delta$ the relation that associates inputs with valid outputs.
+
+The reference problem in this field is \textbf{Consensus}, which requires all non-faulty processes to agree on a single value among those initially proposed. Since strict consensus has been proved impossible in asynchronous environments with failures, relaxations are necessary. The \textbf{$k$-Set Agreement} problem requires processes to decide values such that the total number of distinct values decided by the system does not exceed the constant $k$ (with $1\le k\le n+1$).
+
+\section{Geometric Modelling of Computability}
+\subsection{Simplicial complexes}
+To get around the temporal complexity of executions, the research relies on combinatorial geometry. Let $V$ be a finite set of vertices. An abstract \textbf{simplex} $\sigma$ is a finite subset of $V$. A \textbf{simplicial complex} $\mathcal C$ is a family of simplices with the following two properties:
+\begin{itemize}
+\item \textbf{Closure under inclusion:} if $\sigma\in\mathcal C$ and $\tau\subseteq\sigma$, then $\tau\in\mathcal C$;
+\item \textbf{Presence of singletons:} for every vertex $v\in V$, $\{v\}\in\mathcal C$.
+\end{itemize}
+The \textbf{dimension} of a simplex $\sigma$ is $\#\sigma-1$, its cardinality minus one. A simplex is \textbf{maximal} if it is not included in any other simplex of $\mathcal C$.
+
+In this model, a vertex represents the local state of a process. A simplex corresponds to a global state of the system. A maximal simplex models a complete execution in which all valid processes have finished communicating.
+\begin{figure}[ht]\centering\includegraphics[width=.8\textwidth]{pseudosphere}
+\caption{Left: a simplex for 2 processes. Right: the corresponding pseudosphere, modelling all possible initial configurations for these processes.}\end{figure}
+
+The execution of a distributed algorithm is seen as the evolution between two geometric structures:
+\begin{itemize}
+\item \textbf{The input pseudosphere $\Ps$:} for an input complex $\I$ and a set of processes $\Pi$, it is defined by $\Ps=\I\times\Pi$. It is the symmetric geometric structure that models all possible combinations of initial values assigned to the processes.
+\item \textbf{The protocol complex $\mathcal P$:} it represents all possible executions after communication through the \emph{Immediate Snapshot} object.
+\end{itemize}
+\begin{figure}[ht]\centering\figsubdivision{Simplex $\sigma$}
+\caption{Example of the geometric subdivision induced by the \emph{Immediate Snapshot} object for 2 processes. The input simplex $\sigma$ is split into a complex $\mathcal P$ made of two maximal simplices $\tau_1$ and $\tau_2$, modelling the uncertainty and the asynchronous views of the processes.}\end{figure}
+
+\subsection{Characterisation: from $k$-Set Agreement to colouring}
+Deciding whether $k$-Set Agreement can be solved in a faulty system was recently given a formal characterisation. Coutouly and Godard (2025) \cite{cg25} show that it depends on the existence of a simplicial map defined on an auxiliary complex.
+
+For an input condition $K\subseteq\Ps$ and a system of $n+1$ processes tolerating at most $t$ failures, we first define the complex $U(t,n,K)$ as follows \cite{sujet}:
+\[V(U(t,n,K))=\{\sigma\in K\mid\dim(\sigma)\ge n-t\}\]
+and the simplices of $U(t,n,K)$ are the chains $\chain$ such that $\sigma_1\subseteq\sigma_2\subseteq\dots\subseteq\sigma_r\in K$.
+
+According to this result, $k$-Set Agreement is solvable on the input condition $K$ in the $t$-resilient \emph{Immediate Snapshot} model if and only if there is a \textbf{simplicial map}
+\[\delta:V(U(t,n,K))\to\skel^{k-1}(\I)\]
+that respects the validity relation $\Delta$, where:
+\begin{itemize}
+\item $\delta$ is the simplicial map that assigns a valid decision value to each local state (vertex of $U(t,n,K)$).
+\item $U(t,n,K)$ is the auxiliary complex built from the condition $K$, whose vertices are the simplices of $K$ of dimension at least $n-t$. It models the input configurations the system can reach after possible failures.
+\item $\skel^{k-1}(\I)$ is the $(k-1)$-skeleton of the input complex $\I$, that is, the set of all its simplices of dimension strictly less than $k$ (also called the $OUT$ complex). It guarantees that processes decide at most $k$ distinct values.
+\item $\Delta$ is the validity relation of the task, which requires that a process only decide a value observed in its local state.
+\end{itemize}
+
+This fundamental characterisation establishes a strict equivalence between distributed agreement and a \textbf{simplicial colouring} problem. Solving $k$-Set Agreement means assigning a colour (a valid decision value from $\Delta$) to each vertex of $U(t,n,K)$ under the following constraint: for every simplex $\chain\in U(t,n,K)$, the set $\dc$ is a simplex of $\skel^{k-1}(\I)$, which guarantees that at most $k$ distinct values are decided. Since these structures are finite, computability is formally decidable by enumerating these simplicial maps \cite{cg25}.
+
+\section{Design and Development of the Solver}
+The main goal of this internship was to design a tool that automatically enumerates the simplicial maps $\delta$ characterising the solvability of $k$-Set Agreement. This took several design phases, from identifying the limits of the first approaches to defining a software architecture suited to handling simplicial complexes.
+
+\subsection{Limits of the initial approaches}
+The first experiments represented simplicial complexes directly with native Python structures, in particular \texttt{frozenset} collections. This made it possible to handle small examples quickly, but had several important limitations.
+
+First, these structures carried no intrinsic geometric information. A set of vertices represented by a \texttt{frozenset} could not automatically distinguish a maximal simplex from one included in another, nor guarantee the closure and singleton properties that characterise simplicial complexes.
+
+Moreover, a lot of structural information had to be recomputed at every step of the algorithm. Determining dimensions, checking inclusions or identifying maximal simplices quickly became expensive as complexes grew.
+
+Finally, the initial algorithm relied on a naive depth-first traversal (\emph{backtracking}) whose vertex order depended mostly on the internal organisation of the data structures. Geometric conflicts were detected very late in the exploration, which led to exponential growth of the number of visited states and quickly made computations impractical.
+
+\subsection{Architectural redesign}
+To overcome these limitations, the software architecture was completely redesigned with an object-oriented approach. Two main classes were developed:
+\begin{itemize}
+\item \texttt{Simplex}: represents an individual simplex $\sigma\subseteq V$ and provides the operations needed to handle its vertices and compute its dimension $\dim(\sigma)=\#\sigma-1$.
+\item \texttt{SimplicialComplex}: represents a complete simplicial complex $\mathcal C$. It automatically guarantees the two defining properties (closure under inclusion and presence of singletons) and maintains the list of maximal simplices of $\mathcal C$.
+\end{itemize}
+This organisation clearly separates the handling of geometric structures from the solving logic. The representation classes guarantee the geometric properties of the complex, while the solver can focus exclusively on searching for admissible simplicial maps $\delta$.
+
+\subsection{Formulation as a constraint satisfaction problem}
+Once the software structure was stable, the search for a valid simplicial map $\delta$ was reformulated as a \emph{Constraint Satisfaction Problem} (CSP), based on the following elements:
+\begin{itemize}
+\item \textbf{Variables:} the vertices of the complex $U(t,n,K)$, that is, the simplices of the input condition $K$ of dimension at least $n-t$.
+\item \textbf{Domains:} the set of admissible values for each vertex. Domains are restricted by the validity relation $\Delta$, which requires that a process only decide a value present in its local state.
+\item \textbf{Simpliciality constraint:} for every simplex $\chain\in U(t,n,K)$, the set $\dc$ must be a simplex of $\skel^{k-1}(\I)$, which means that at most $k$ distinct values are decided on any simplex.
+\end{itemize}
+This reformulation turns an abstract geometric problem into a classical combinatorial one, which can be solved with constraint search techniques.
+
+\section{Optimising the Search}
+The CSP formulation provides a rigorous algorithmic framework for finding valid simplicial maps $\delta$. However, the space of potential solutions remains extremely large. This section presents the search mechanism and the optimisations developed to limit the combinatorial explosion.
+
+\subsection{Search tree and backtracking}
+The CSP is solved with a \emph{backtracking} algorithm. Each node of the search tree represents a partial assignment of $\delta$, that is, an assignment of values to a subset of the vertices of $U(t,n,K)$. When a vertex receives a new value, the algorithm goes down one level in the tree. Conversely, when an assignment violates the simpliciality constraint, the corresponding branch is abandoned and exploration resumes from the last valid choice.
+\begin{figure}[ht]\centering\figarbre{Valid}{Conflict}
+\caption{Backtracking search. Branches representing partial assignments that are incompatible with the global constraint are pruned ($\times$), which avoids exploring the associated subtrees.}\end{figure}
+
+At each step, the algorithm checks whether the assignments made so far keep $\delta$ simplicial. As soon as some simplex $\chain\in U(t,n,K)$ is such that $\dc$ is not a simplex of $\skel^{k-1}(\I)$, the branch is pruned.
+
+\subsection{Limits of a naive exploration}
+Despite this pruning, the search remains exponential. Writing $|V_U|$ for the number of vertices of $U(t,n,K)$ and $D$ for the average number of admissible values per vertex, the size of the search space is bounded by
+\[\mathcal O(D^{|V_U|}).\]
+A naive exploration usually detects violations of the simpliciality constraint late. Assignments spread over a large part of $U(t,n,K)$ before a conflict appears, and the number of explored branches grows quickly. This observation motivated the design of an exploration strategy that triggers conflicts as early as possible in the search tree.
+
+\subsection{The \emph{Fail-First} principle}
+The optimisations rely on the \emph{Fail-First} principle, widely used in constraint satisfaction. The idea is to steer the exploration towards the most constrained areas of the problem, in order to quickly detect assignments that cannot be simplicial. The closer to the root a contradiction is found, the less time the solver spends on branches that can never lead to a valid simplicial map.
+
+\subsection{Geometric heuristic}
+The final heuristic combines two complementary strategies that exploit the structure of $U(t,n,K)$.
+\subsubsection{Grouping by maximal simplices (\emph{Simplex-First})}
+The simpliciality constraint applies to each simplex of $U(t,n,K)$. It therefore makes sense to finish assigning $\delta$ on all vertices of one simplex before starting another. Writing $\sigma^*=\chain$ for a simplex of $U(t,n,K)$, this strategy forces the algorithm to check quickly whether $\dc$ is a simplex of $\skel^{k-1}(\I)$, and limits the depth needed to detect a violation.
+\begin{figure}[ht]\centering\figsimplexfirst
+\caption{The \emph{Simplex-First} heuristic. The solver must assign all vertices of one maximal simplex (e.g.\ simplex 1) before considering the adjacent ones (2 and 3), which guarantees a fast local check of the geometric constraints.}\end{figure}
+\subsubsection{Ordering by domain (\emph{Smallest-Domain})}
+Within a simplex of $U(t,n,K)$, vertices are ordered by increasing size of their admissible domain. The most constrained vertices, those with the smallest $|\Delta(\sigma_i)|$, are handled first. This reduces the branching factor of the search tree and makes it more likely that an invalid assignment is detected quickly.
+\begin{figure}[ht]\centering\figdomaines{View:}{Domain:}{value}{values}{Order:}{1st}{2nd}{3rd}
+\caption{The \emph{Smallest-Domain} heuristic within a maximal simplex. The geometric position of a state reflects its dimension: a vertex (dimension 0), an edge (dimension 1) or the interior (dimension 2). States of lower dimension have fewer admissible colours and are coloured first, to minimise the local branching factor.}\end{figure}
+
+\subsection{Final heuristic}
+The chosen heuristic combines the two approaches:
+\begin{enumerate}
+\item first select vertices that belong to the same simplex of $U(t,n,K)$ (\emph{Simplex-First});
+\item within this simplex, process the vertices $\sigma_i$ with the smallest admissible domains $|\Delta(\sigma_i)|$ (\emph{Smallest-Domain}).
+\end{enumerate}
+This hybrid strategy concentrates the exploration on the most restrictive constraints and considerably reduces the effective size of the search tree.
+
+\section{Experimental Evaluation}
+This section evaluates the impact of the optimisations on the actual search for simplicial maps $\delta:V(U(t,n,K))\to\skel^{k-1}(\I)$.
+\subsection{Goals of the evaluation}
+The heuristic of the previous section was designed to detect violations of the simpliciality constraint as early as possible in the search tree. The main question is how far this strategy actually reduces the computing effort. The goal is not to change the complexity of this search, which remains exponential in $|V(U(t,n,K))|$ in the worst case, but to improve its practical behaviour on the instances encountered. Section~\ref{sec:fast} shows that a different algorithm avoids this exponential when $k=1$.
+\subsection{Experimental method}
+For a CSP, execution time alone is an unreliable indicator because it depends heavily on the hardware. To get an independent measure, the solver was instrumented to count the \textbf{total number of explored branches} in the search tree, that is, the number of partial assignments of $\delta$ visited before concluding.
+
+Four strategies were compared:
+\begin{itemize}
+\item a naive exploration with no particular heuristic;
+\item a global ordering of vertices by size of their admissible domain (\emph{Smallest-Domain});
+\item grouping by maximal simplices alone (\emph{Simplex-First});
+\item the hybrid heuristic developed during this internship, combining both.
+\end{itemize}
+The experiments were run on a series of automatically generated asymmetric complexes $U(t,n,K)$ of increasing size.
+\subsection{Results}
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{heuristiques}
+\caption{Comparison of the strategies on random complexes of increasing size ($n=3$). Left: number of explored branches (\emph{nombre de branches}). Right: execution time in seconds. Vertical axes are logarithmic. \emph{Naïf} is the naive exploration and \emph{Optimisé} the hybrid heuristic.}\label{fig:heur}\end{figure}
+The results are shown in Figure~\ref{fig:heur}. Used alone, \emph{Smallest-Domain} is the worst of the four strategies, even compared with the naive approach: sorting globally by domain size scatters assignments across distant simplices, and violations are detected very late.
+
+By contrast, the two strategies that group assignments by simplices of $U(t,n,K)$ explore fewer branches than the naive approach at every size tested. They make conflicts appear early and allow more aggressive pruning.
+\subsection{Analysis}
+The gain comes from a reduction in the number of partial assignments of $\delta$ actually visited. \emph{Simplex-First} is the decisive ingredient: by concentrating the search on a complete simplex $\chain$ before moving to the next, it quickly checks whether $\dc$ is a simplex of $\skel^{k-1}(\I)$. Adding \emph{Smallest-Domain} ordering within a simplex makes little difference on these instances: the two curves almost coincide.
+\subsection{Summary}
+The experimental evaluation shows that the heuristic reduces the explored search space. This improvement made it possible to use the solver to explore maximal conditions, as presented next.
+
+\section{Exploring Maximal Conditions}
+The optimisation presented in the previous sections was meant to make it possible to explore certain computability properties of distributed systems. Once the tool was stable and validated, it was used to study the \emph{maximal conditions} under which $k$-Set Agreement can be solved. This study is the second main contribution of the internship.
+\subsection{Impossibility on the full pseudosphere}
+Consider a system of three processes ($n=2$, so $|\Pi|=3$) tolerating one crash ($t=1$), where the goal is strict consensus ($k=1$). All possible initial configurations are represented by the full pseudosphere $\Ps$. In the binary case studied (values in $\{0,1\}$ for each of the 3 processes), $\Ps$ consists of \textbf{eight maximal simplices}, all of dimension 2: one triangle for each of the $2^3$ assignments of values. In two of them, all processes propose the same value. This structure has the combinatorial shape of an octahedron.
+
+Applied to $U(1,2,\Ps)$, the solver finds no simplicial map $\delta:V(U(1,2,\Ps))\to\skel^0(\I)$ satisfying the validity relation $\Delta$. This is consistent with the classical impossibility theorems for asynchronous consensus: the full pseudosphere is a connected space, and this connectivity prevents such a map $\delta$ from existing.
+\subsection{Definition of a maximal condition}
+An \emph{input condition} is a subcomplex $K\subseteq\Ps$. We say that $K$ is \textbf{solvable} for parameters $(k,t)$ if there is a simplicial map $\delta:V(U(t,n,K))\to\skel^{k-1}(\I)$ respecting $\Delta$. From here on, a condition is described by its proper simplices, that is, by the maximal simplices of $\Ps$ that it keeps.
+\begin{definition}\label{def:max}A condition $K\subseteq\Ps$ is \emph{maximal} for $(k,t)$ when:
+\begin{enumerate}
+\item $K$ is solvable;
+\item for every proper simplex $\sigma\in\Ps\setminus K$, the extended condition $K\cup\{\sigma\}$ is no longer solvable.
+\end{enumerate}\end{definition}
+In other words, any extension of a maximal condition brings impossibility back. This notion, relative to inclusion, must be distinguished from that of a solvable condition \emph{of maximum size}: a condition of maximum size is always maximal, but the converse is false (Section~\ref{sec:resmax}).
+\subsection{Monotonicity principle}
+The search for maximal conditions relies on a monotonicity property.
+\begin{theorem}[Monotonicity]\label{th:mono}If $K\subseteq\Ps$ is solvable for $(k,t)$, then every subcomplex $K'\subseteq K$ is also solvable for $(k,t)$.\end{theorem}
+\begin{proof}Let $\delta:V(U(t,n,K))\to\skel^{k-1}(\I)$ be a simplicial map respecting $\Delta$. Since $K'\subseteq K$, every simplex $\sigma\in K'$ with $\dim(\sigma)\ge n-t$ also belongs to $K$, so $V(U(t,n,K'))\subseteq V(U(t,n,K))$. Likewise, every chain $\sigma_1\subseteq\dots\subseteq\sigma_r$ in $K'$ is also a chain in $K$, so every simplex of $U(t,n,K')$ is a simplex of $U(t,n,K)$. The restriction $\delta|_{V(U(t,n,K'))}$ is therefore well defined, simplicial on $U(t,n,K')$, and still respects $\Delta$, because the domain of a view depends only on that view.\end{proof}
+\subsection{Top-Down exploration algorithm}
+To exploit this monotonicity, a \emph{Top-Down} exploration algorithm was developed. It starts from the full pseudosphere $\Ps$ and progressively removes proper simplices until a solvable condition is obtained.
+\begin{algorithm}[ht]\caption{Top-Down exploration of maximal conditions}\begin{algorithmic}[1]
+\State $r\gets1$
+\While{no solvable condition has been found}
+\For{each subset $S\subseteq\Ps$ of $r$ proper simplices}
+\State $K\gets\Ps\setminus S$
+\If{$U(t,n,K)$ admits a valid map $\delta$}\State add $K$ to the conditions found\EndIf
+\EndFor
+\State $r\gets r+1$
+\EndWhile
+\end{algorithmic}\end{algorithm}
+
+This strategy guarantees that the conditions found have maximum size, and are therefore maximal, because they are obtained by removing as few proper simplices as possible. It does not find smaller maximal conditions, since it stops at the first level that contains a solution. To reduce the computing cost, the solver runs in \emph{Fast-Fail} mode: the exploration of a complex $U(t,n,K)$ stops as soon as a valid map $\delta$ is found.
+\subsection{Results}\label{sec:resmax}
+The algorithm was applied to the case $n=2$, $t=1$, $k=1$ (binary consensus, 3 processes, 1 crash tolerated). No condition obtained by removing one or two proper simplices from $\Ps$ makes the problem solvable. The first solvable conditions appear when \textbf{three proper simplices} are removed. The largest solvable conditions therefore consist of
+\[5\text{ maximal simplices out of }8.\]
+Enumerating all $2^8$ conditions shows that there are exactly five maximal conditions in the sense of Definition~\ref{def:max}: two of size 5, found by the Top-Down algorithm, and three of size 4. Section~\ref{sec:example} explains these numbers.
+\subsection{Geometric visualisation}
+A three-dimensional visualisation module was developed to make the results easier to interpret.
+\begin{figure}[ht]\centering\includegraphics[width=.9\textwidth]{condition_maximale}
+\caption{Left: the full pseudosphere $\Ps$ with its eight maximal simplices. Right: an example of a maximal condition $K$ obtained by removing three proper simplices, for which there is a valid simplicial map $\delta:V(U(1,2,K))\to\skel^0(\I)$.}\label{fig:cond}\end{figure}
+Figure~\ref{fig:cond} compares the initial structure with one of the maximal conditions found. The full pseudosphere $\Ps$ is strongly connected geometrically, which prevents a valid simplicial map $\delta$ from existing. Removing three proper simplices breaks the structure enough to allow such a map to be built.
+\subsection{Summary}
+The solver developed during this internship made it possible to systematically explore the space of input conditions for binary consensus ($k=1$, $t=1$, $n=2$). The experiments confirm that $\Ps$ is not solvable, and that the largest solvable conditions are obtained by removing exactly three proper simplices. These results illustrate the value of combining the formal characterisation of \cite{cg25} with algorithmic exploration to study the limits of distributed computability.
+
+\section{Doing Without Backtracking}\label{sec:fast}
+This section was added after the internship. It describes the module \texttt{solvers/\allowbreak fast\_\allowbreak solver.py}. The previous sections speed up a search that remains exponential; here we show that this search is unnecessary in two cases, $k>t$ and $k=1$, and point out what remains hard.
+
+We write $\val(\sigma)$ for the set of values present in a view $\sigma$: this is its domain. We assume that all facets of $K$ have $n+1$ vertices, and write $F$ for their number. A \emph{minimal view} is a view with $n+1-t$ vertices.
+
+\subsection{Case $k>t$: always solvable}
+\begin{proposition}If $k>t$, every condition $K$ is solvable.\end{proposition}
+\begin{proof}In a chain of distinct elements of $U(t,n,K)$, the sizes of the views are strictly increasing and lie between $n+1-t$ and $n+1$. A chain therefore contains at most $t+1\le k$ views and cannot carry more than $k$ values. Any choice $\delta(\sigma)\in\val(\sigma)$ works.\end{proof}
+
+\subsection{Case $k=1$: connected components}
+\begin{theorem}\label{th:comp}For $k=1$, $K$ is solvable if and only if, for every connected component $C$ of $U(t,n,K)$, the intersection $D_C=\bigcap_{\sigma\in C}\val(\sigma)$ is non-empty. The number of valid maps $\delta$ is $\prod_C|D_C|$.\end{theorem}
+\begin{proof}For $k=1$, the simplices of $\skel^0(\I)$ are vertices, so two views in the same chain receive the same value. Step by step, $\delta$ is constant on each connected component, and this constant must belong to the domain of all its views, hence to $D_C$. Conversely, choosing a value of $D_C$ for each component gives a valid simplicial map. These choices are independent, which gives the product.\end{proof}
+It is not even necessary to build $U(t,n,K)$.
+\begin{lemma}The connected components of $U(t,n,K)$ and the sets $D_C$ are determined by the facets of $K$ and their minimal views.\end{lemma}
+\begin{proof}Every view $\tau$ of a facet $\sigma$ contains a minimal view $\mu$ of $\sigma$, and $\mu\subseteq\tau\subseteq\sigma$ is a chain: $\tau$, $\mu$ and $\sigma$ are in the same component. Two facets that share a view therefore share a minimal view. Moreover $\val(\mu)\subseteq\val(\tau)$, so $\tau$ does not restrict the intersection.\end{proof}
+The algorithm goes through the facets and uses a \emph{union-find} structure to merge those that share a minimal view.
+\begin{algorithm}[ht]\caption{Decision for $k=1$}\begin{algorithmic}[1]
+\For{each facet $\sigma$ of $K$}
+\State $A(\sigma)\gets\val(\sigma)$
+\For{each minimal view $\mu\subset\sigma$}
+\State $A(\sigma)\gets A(\sigma)\cap\val(\mu)$
+\State merge $\sigma$ with the first facet encountered that contains $\mu$
+\EndFor
+\EndFor
+\State \Return true if $\bigcap_{\sigma\in C}A(\sigma)\ne\emptyset$ for every class $C$
+\end{algorithmic}\end{algorithm}
+
+The number of operations on views is of the order of $F\binom{n+1}{t}$, instead of a search in a space of size $\mathcal O(D^{|V_U|})$. The algorithm is polynomial in the size of $U(t,n,K)$. Bear in mind that the full pseudosphere with $v$ values itself has $F=v^{n+1}$ facets.
+
+\subsection{Largest condition for $k=1$: an independent set}
+The Top-Down algorithm tests up to $2^F$ conditions. The following lemma makes it possible to avoid this.
+\begin{lemma}\label{lem:count}For $k=1$, a facet $\sigma$ can decide $d$ if and only if $d$ appears more than $t$ times in $\sigma$.\end{lemma}
+\begin{proof}Deciding $d$ requires $d$ to belong to every minimal view of $\sigma$. These are obtained by removing any $t$ vertices: one of them avoids $d$ exactly when $d$ appears at most $t$ times.\end{proof}
+Intuitively, if $d$ appears at most $t$ times, all the processes proposing it may crash, and the survivors have never seen it.
+
+We build the \textbf{conflict graph} $G$: its nodes are the pairs $(\sigma,d)$ allowed by Lemma~\ref{lem:count}, and two nodes $(\sigma,d)$, $(\sigma',d')$ are joined if $d\ne d'$ and $\sigma$ and $\sigma'$ share a view (in particular if $\sigma=\sigma'$).
+\begin{theorem}\label{th:stable}For $k=1$, a set of facets $K$ is solvable if and only if $G$ has an independent set containing exactly one node $(\sigma,d)$ for each $\sigma\in K$. The maximum size of a solvable condition is therefore the maximum size of an independent set of $G$.\end{theorem}
+\begin{proof}If $K$ is solvable, take $d=\delta(\sigma)$ for each facet: these nodes exist by Lemma~\ref{lem:count}, and two facets that share a view decide the same value, so there is no conflict. Conversely, given such an independent set, assign to each view the value chosen by a facet containing it. This value does not depend on the facet, otherwise there would be a conflict; it belongs to the view by Lemma~\ref{lem:count}; and every chain, being included in a facet, is monochromatic. Finally, an independent set of $G$ contains at most one node per facet.\end{proof}
+\paragraph{Two values.} Every edge joins a node that decides 0 to a node that decides 1, so $G$ is \textbf{bipartite}. By König's theorem, the maximum size of an independent set is the number of nodes minus the size of a maximum matching. The Hopcroft-Karp algorithm computes this matching, and the independent set follows, in time polynomial in the size of $G$.
+\paragraph{Three values or more.} The graph is no longer bipartite. The module then uses an exact search for a maximum independent set, exponential in the worst case.
+
+\subsection{Back to the case studied in the report}\label{sec:example}
+\begin{figure}[ht]\centering\figconflits{decides}
+\caption{Conflict graph for $n=2$, $t=1$, $k=1$ and two values. Node 001 is the facet where $P_0$ and $P_1$ propose 0 and $P_2$ proposes 1. Blue: facets that can only decide 0. Orange: facets that can only decide 1.}\label{fig:conflicts}\end{figure}
+For $n=2$, $t=1$ and two values, each facet can only decide its majority value, so $G$ has 8 nodes (Figure~\ref{fig:conflicts}). Facets 000 and 111 have no conflict, and the other six form a cycle of length 6. A maximum independent set of this cycle has 3 nodes, hence $2+3=5$ facets: this recovers the result of Section~\ref{sec:resmax} without any enumeration. A cycle of length 6 has five inclusion-maximal independent sets: two of size 3 and three of size 2 (the pairs of opposite nodes). These are exactly the two maximal conditions of size 5 and the three of size 4.
+
+\subsection{Case $2\le k\le t$: a better guided search}
+Here a chain can carry several values, and the connected component argument no longer applies. I have neither a polynomial algorithm nor a proof of NP-hardness for this case. The module still searches, with two improvements.
+\begin{itemize}
+\item \textbf{Propagation.} As soon as $k$ distinct values are fixed on a chain, the domains of its other views are reduced to these $k$ values. The solver then picks a view with a small domain, favouring chains that have already caused failures.
+\item \textbf{Insoluble cores.} For the largest condition, the solver extracts minimal unsolvable sets of facets. By monotonicity (Theorem~\ref{th:mono}), every solvable condition avoids at least one facet of each core. The solver therefore removes a smallest set of facets that hits all known cores. If what remains is solvable, it has maximum size; otherwise it yields a new core.
+\end{itemize}
+
+\subsection{Validation and results}
+The new solver was compared with the one from the internship using the script \texttt{tests/\allowbreak check\_\allowbreak fast\_\allowbreak solver.py}. The answers are identical on all conditions for $n=2$ with two values, for $t\in\{1,2\}$ and $k\in\{1,2,3\}$, which makes $1{,}536$ instances, and on larger random conditions. In these random tests, cases where the original solver takes more than one second are not compared; most of them have $k=2$, which is therefore the least verified case. The number of solutions given by Theorem~\ref{th:comp} was also confirmed on 300 random conditions.
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{fast_solver_scaling_en}
+\caption{Computing time on full pseudospheres, median of 3 runs, logarithmic scales. The internship methods are stopped after 30 s.}\label{fig:scale}\end{figure}
+
+In Figure~\ref{fig:scale}, the internship search reaches 81 facets for the decision problem, and the Top-Down algorithm 16 facets for the largest condition. The new methods handle $19{,}683$ and $2{,}048$ facets respectively in under a second.
+\begin{table}[ht]\centering\begin{tabular}{ccccr@{ / }l}\toprule
+$n$&$t$&$k$&values&\multicolumn{2}{c}{largest condition}\\\midrule
+2&1&1&2&5&8\\3&1&1&2&12&16\\4&1&1&2&27&32\\2&1&1&3&12&27\\2&2&2&3&21&27\\3&2&2&3&69&81\\\bottomrule
+\end{tabular}\caption{Size of a largest solvable condition, in number of facets of the full pseudosphere.}\end{table}
+
+Limits remain: for $k=1$ with three values, $n=4$ and $t=1$ (243 facets), the exact search had not finished after about four minutes.
+
+\section{Conclusion and Future Work}
+The goal of this internship was to develop an algorithmic method for enumerating solutions to $k$-Set Agreement, in order to probe the limits of distributed computability. The work produced a standalone verification tool.
+
+Moving from a network execution model to the search for simplicial maps $\delta:V(U(t,n,K))\to\skel^{k-1}(\I)$ required a software redesign. The formal translation into a Constraint Satisfaction Problem, together with the hybrid heuristic, kept the combinatorial explosion under control on the instances studied. This solver made it possible to run an exploration algorithm based on the monotonicity of input conditions. It was thus established that for a binary system of 3 processes ($n=2$) tolerating $t=1$ failure and seeking consensus ($k=1$), a largest solvable condition $K\subseteq\Ps$ contains exactly 5 of the 8 maximal simplices.
+
+The extension in Section~\ref{sec:fast} shows that, for consensus, the difficulty came from the method and not from the problem: the decision reduces to computing connected components, and the largest condition with two values to a bipartite matching. Systems of 4 processes and more thus become accessible.
+
+Several questions remain open. The first is the complexity of the case $2\le k\le t$: is it NP-complete, or does its structure also hide a polynomial algorithm? The second is whether there is a formula for the size of a largest condition as a function of $n$, $t$ and the number of values. Finally, exporting instances to industrial constraint solvers (such as Z3 or MiniZinc) would allow the remaining search to be compared with academic standards.
+
+\section{Personal Assessment}
+This research internship, carried out in the DALGO team of the Laboratoire d'Informatique et Systèmes (LIS), was a milestone in the third year of my bachelor's degree. I chose it above all out of curiosity: I wanted to discover the world of research, which until then I had only known from the outside, and to understand concretely what scientific research involves.
+
+My initial apprehension at the complexity of the mathematical models turned out to drive a real growth in skills. Getting to grips with the state of the art forced me to go beyond the standard theory taught at bachelor's level. The intellectual process of translating abstract mathematical constraints into an object-oriented software architecture, and then into an efficient Constraint Satisfaction Problem, was particularly instructive and rewarding.
+
+In terms of method, this experience showed me the rigour inherent in the scientific approach. I understood the need to support each algorithmic optimisation with rigorous experimental evaluation (benchmarks), clear visualisations and a careful analysis of the search space. I would like to thank my supervisor, Yannis Coutouly, whose guidance allowed me to make my way from mathematical theory to software implementation with a stimulating degree of autonomy.
+
+Beyond the technical skills acquired, this internship fully satisfied the curiosity that had led me to it: it gave me a concrete and nuanced view of what research is, of its demands as well as its satisfactions. This immersion enriched my understanding of the profession and will help me make my future choices with more discernment, whichever path I decide to take.
+
+\appendix
+\section{Changes since the June 2026 version}\label{sec:changes}
+\begin{itemize}
+\item Added Section~\ref{sec:fast}, and adapted the abstract, introduction and conclusion.
+\item Section 6: Figure~\ref{fig:heur} shows that \emph{Smallest-Domain} alone is worse than the naive approach; the text claimed that it was a slight improvement. The fourth strategy in the figure is now mentioned.
+\item Section 7.1: the eight maximal simplices of $\Ps$ all have dimension 2; the text described six of them as having dimension 1.
+\item Section 7 and conclusion: 5 out of 8 is the maximum size of a solvable condition. There are also three inclusion-maximal conditions of size 4, which the Top-Down algorithm does not find.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{mrrr01} Achour Mostéfaoui, Sergio Rajsbaum, Michel Raynal and Matthieu Roy. \emph{Condition-Based Protocols for Set Agreement Problems}. Internal publication no.~1393, IRISA, June 2001.
+\bibitem{cg25} Yannis Coutouly and Emmanuel Godard. \emph{A General Input-Dependent Colorless Computability Theorem and Applications to Core-Dependent Adversaries}. 29th International Conference on Principles of Distributed Systems (OPODIS 2025).
+\bibitem{these} Yannis Coutouly. \emph{Calculabilité distribuée sur des adversaires de messages généraux : approches géométriques et topologiques}. PhD thesis in Computer Science, Aix-Marseille Université, Laboratoire d'Informatique et Systèmes (LIS), defended on 10 January 2025.
+\bibitem{sujet} \emph{Énumération de solutions pour le problème du $k$-Set Agreement dans des modèles $t$-résilients}. Research internship subject, DALGO team, April 2026.
+\bibitem{hkr} Maurice Herlihy, Dmitry N. Kozlov and Sergio Rajsbaum. \emph{Distributed Computing Through Combinatorial Topology}. Morgan Kaufmann, 2013.
+\end{thebibliography}
+\end{document}

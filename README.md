@@ -113,6 +113,10 @@ python3 tests/check_fast_solver.py
 
 `-n` is the dimension (n = 2 means 3 processes), `-t` the number of crashes tolerated, `-k` the number of values allowed, and `-v` the number of input values (n + 1 by default).
 
+## Report
+
+The internship report, revised in December 2026 with a section on the fast solver and its proofs: [English](report/report_en.pdf), [French](report/rapport_fr.pdf). The LaTeX sources are in `report/`; compile with XeLaTeX or Tectonic.
+
 ## Code map
 
 `graphify-out/` holds a knowledge graph of the code and this README, built with graphify. Open `graphify-out/graph.html` in a browser to explore it; `graphify-out/GRAPH_REPORT.md` is the summary.
