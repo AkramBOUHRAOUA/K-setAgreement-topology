@@ -4,11 +4,11 @@ import json
 import os
 
 # Importation de notre nouvelle architecture propre
-from topology.pseudosphere import generate_full_pseudosphere
+from topology.pseudosphere import generate_full_pseudosphere, pseudosphere_facets
 from topology.protocol_complex import generate_u_complex
 from solvers.ordering import get_normal_order, get_optimized_order
 from solvers.backtracking import BacktrackingSolver
-from solvers.maximal_conditions import find_all_maximal_conditions
+from solvers.fast_solver import is_solvable, count_consensus_solutions, largest_condition
 from tree.json_tree import build_derivation_tree, save_tree_to_json
 from tree.drawer import draw_derivation_tree
 
@@ -16,8 +16,10 @@ def main():
     parser = argparse.ArgumentParser(description="Exploration Topologique - k-set Agreement (Stage)")
     
     # Modes d'exécution pour tes deux missions de stage
-    parser.add_argument('--mode', choices=['compare', 'maximal'], required=True, 
-                        help="compare: Compare Standard vs Optimisé (Mission 1) | maximal: Cherche les conditions maximales (Mission 2)")
+    parser.add_argument('--mode', choices=['solve', 'compare', 'maximal'], required=True, 
+                        help="solve: Décide si l'instance est soluble (solveur rapide) | "
+                             "compare: Compare Standard, Optimisé et solveur rapide (Mission 1) | "
+                             "maximal: Cherche une plus grande condition soluble (Mission 2)")
     
     # Paramètres topologiques
     parser.add_argument('-n', type=int, default=2, help="Dimension topologique (Ex: n=2 -> 3 processus)")
@@ -40,13 +42,26 @@ def main():
 
     # 1. Génération de la Pseudosphère (Base commune)
     print("\n[1] Construction de la pseudosphère initiale I...")
-    pseudosphere = generate_full_pseudosphere(processes, values)
+    if args.mode == 'compare':
+        pseudosphere = generate_full_pseudosphere(processes, values)
+    else:
+        pseudosphere = pseudosphere_facets(processes, values)
     print(f"    -> {len(pseudosphere)} facettes initiales générées.")
+
+    # =========================================================================
+    # DÉCISION SEULE : solveur rapide
+    # =========================================================================
+    if args.mode == 'solve':
+        print("\n[2] Décision avec le solveur rapide...")
+        start_time = time.perf_counter()
+        solvable = is_solvable(pseudosphere, args.t, args.k)
+        elapsed = time.perf_counter() - start_time
+        print(f"    -> {'SOLUBLE' if solvable else 'INSOLUBLE'} en {elapsed:.4f} sec")
 
     # =========================================================================
     # MISSION 1 : Comparaison de la coloration (Normal vs Optimisé)
     # =========================================================================
-    if args.mode == 'compare':
+    elif args.mode == 'compare':
         print("\n[2] Construction du complexe d'incertitude U(t, n, Ps)...")
         u_complex = generate_u_complex(pseudosphere, args.t)
         
@@ -79,6 +94,17 @@ def main():
         print(f"    -> Temps  : {time_opt:.4f} sec")
         print(f"    -> Stats  : OK = {stats_opt['OK']} | Coupes (-1) = {stats_opt['-1']} | Branches = {stats_opt['total_Branches']}")
 
+        # --- Test 3 : Solveur rapide (sans arbre de recherche pour k = 1) ---
+        print("\n[4 bis] Exécution du solveur rapide...")
+        start_time = time.perf_counter()
+        fast_solvable = is_solvable(pseudosphere, args.t, args.k)
+        time_fast = time.perf_counter() - start_time
+        fast_stats = {"solvable": fast_solvable}
+        if args.k == 1:
+            fast_stats["OK"] = count_consensus_solutions(pseudosphere, args.t)
+        print(f"    -> Temps  : {time_fast:.6f} sec")
+        print(f"    -> Stats  : {fast_stats}")
+
         # --- Génération du Rapport JSON ---
         print("\n[5] Sauvegarde du rapport JSON...")
         report = {
@@ -99,6 +125,10 @@ def main():
                 "optimized_method": {
                     "time_seconds": round(time_opt, 4),
                     "statistics": stats_opt
+                },
+                "fast_solver": {
+                    "time_seconds": round(time_fast, 6),
+                    "statistics": fast_stats
                 }
             },
             "conclusion": {
@@ -134,31 +164,32 @@ def main():
     # MISSION 2 : Recherche des Conditions Maximales
     # =========================================================================
     elif args.mode == 'maximal':
-        print("\n[2] Lancement de la recherche de conditions maximales K...")
+        print("\n[2] Recherche d'une plus grande condition soluble K...")
         start_time = time.time()
         
-        maximal_conditions = find_all_maximal_conditions(pseudosphere, args.t, args.k)
+        largest = largest_condition(pseudosphere, args.t, args.k)
         
         time_max = time.time() - start_time
         print(f"\n    -> Temps de recherche : {time_max:.4f} sec")
-        print(f"    -> Nombre de conditions maximales trouvées : {len(maximal_conditions)}")
+        print(f"    -> Taille maximum : {len(largest)} facettes sur {len(pseudosphere)}")
 
         # --- Génération du Rapport JSON ---
         report = {
             "experiment_info": {
                 "mode": "maximal_conditions",
-                "parameters": {"n": args.n, "t": args.t, "k": args.k}
+                "parameters": {"n": args.n, "t": args.t, "k": args.k, "values": values}
             },
             "performance": {
-                "time_seconds": round(time_max, 4),
-                "total_conditions_found": len(maximal_conditions)
+                "time_seconds": round(time_max, 4)
             },
-            # On stocke la taille de chaque condition (nombre de simplexes)
-            "maximal_conditions_sizes": [len(c) for c in maximal_conditions]
+            "pseudosphere_facets": len(pseudosphere),
+            "largest_condition_size": len(largest),
+            # Chaque facette = la valeur proposée par P0, P1, ..., Pn
+            "largest_condition": sorted([val for _, val in sorted(f)] for f in largest)
         }
         
         os.makedirs("json_logs", exist_ok=True)
-        filename = f"json_logs/maximal_n{args.n}_t{args.t}_k{args.k}.json"
+        filename = f"json_logs/largest_n{args.n}_t{args.t}_k{args.k}_v{num_values}.json"
         
         with open(filename, "w", encoding="utf-8") as f:
             json.dump(report, f, indent=4)

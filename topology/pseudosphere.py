@@ -33,6 +33,15 @@ def generate_full_pseudosphere(processes, possible_values):
         
     return pseudosphere
 
+def pseudosphere_facets(processes, possible_values):
+    """
+    Facettes de la pseudosphère complète, sous forme de liste.
+    Elles ont toutes la même taille : aucun test d'inclusion n'est nécessaire,
+    contrairement à SimplicialComplex.add_simplex (quadratique).
+    """
+    return [Simplex(zip(processes, combination))
+            for combination in itertools.product(possible_values, repeat=len(processes))]
+
 def generate_custom_subcomplex(processes, possible_values_per_process):
     """
     Génère un sous-complexe restreint (une Condition K spécifique).
