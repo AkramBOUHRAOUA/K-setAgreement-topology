@@ -1,0 +1,358 @@
+\documentclass[12pt]{article}
+\input{commun}
+\usepackage[french]{babel}
+\floatname{algorithm}{Algorithme}
+\newtheorem{definition}{Définition}
+\newtheorem{theoreme}{Théorème}
+\newtheorem{proposition}[theoreme]{Proposition}
+\newtheorem{lemme}[theoreme]{Lemme}
+\hypersetup{pdftitle={Rapport de Stage - k-Set Agreement (version révisée)},pdfauthor={Akram Bouhraoua}}
+\begin{document}
+\begin{titlepage}\centering
+\vspace*{1.5cm}{\Large\bfseries Aix-Marseille Université\par}\vspace{.5cm}{\large Licence Informatique\par}
+\vspace{2.5cm}{\LARGE\bfseries Rapport de Stage\par}\vspace{.6cm}
+{\Large\bfseries Énumération de solutions pour le problème du $k$-Set Agreement dans des modèles $t$-résilients\par}
+\vspace{2.2cm}{\large\textbf{Présenté par :}\\Akram BOUHRAOUA\par}
+\vspace{1.4cm}{\large\textbf{Sous la direction de :}\\Yannis COUTOULY\\Laboratoire d'Informatique et Systèmes\par}
+\vfill{\large Année Universitaire 2025 - 2026\par}\vspace{.4cm}
+{Version révisée, décembre 2026. La section~\ref{sec:rapide} est postérieure au stage ;\\les corrections sont listées en annexe~\ref{sec:modifs}.\par}
+\end{titlepage}
+
+\section*{Résumé}\addcontentsline{toc}{section}{Résumé}
+\textbf{Contexte :} Les systèmes distribués asynchrones sont soumis à de fortes incertitudes, en grande partie dues aux défaillances imprévisibles des machines (modèle de pannes $t$-résilient). Face à l'impossibilité mathématique d'atteindre un consensus strict dans ces conditions, la recherche fondamentale étudie des problèmes relâchés comme le \emph{$k$-Set Agreement}. Ces dernières années, la géométrie combinatoire est devenue un cadre théorique important pour l'étude de la calculabilité distribuée : les états du réseau distribué y sont modélisés par des figures géométriques (complexes simpliciaux), et la résolution du problème d'accord se traduit par la recherche d'un coloriage valide sur ces structures multidimensionnelles.
+
+\textbf{Sujet :} Ce stage, réalisé au sein de l'équipe DALGO du Laboratoire d'Informatique et Systèmes (LIS), avait pour objectif l'énumération algorithmique de solutions pour le problème du \emph{$k$-Set Agreement}. L'une des principales difficultés de cette étude réside dans la taille et la complexité des complexes simpliciaux générés. Les approches algorithmiques classiques (backtracking naïf) s'y perdaient systématiquement, provoquant une explosion combinatoire des temps de calcul et saturant la mémoire avant même de pouvoir vérifier les théorèmes géométriques.
+
+\textbf{Solution et réalisations :} Afin de réduire le coût computationnel associé à cette complexité, mon travail s'est articulé autour de deux missions techniques majeures. Dans un premier temps, j'ai modélisé la recherche géométrique sous la forme d'un Problème de Satisfaction de Contraintes (CSP) soutenu par une architecture logicielle robuste. J'ai conçu et implémenté une \textbf{heuristique géométrique} hybride combinant un regroupement par simplexes maximaux (\emph{Simplex-First}) et un tri par domaines (\emph{Smallest-Domain}). En appliquant le principe du \emph{Fail-First}, l'algorithme détecte plus tôt les violations de contraintes, ce qui réduit fortement le nombre de branches explorées sur les instances étudiées.
+
+Dans un second temps, ce solveur optimisé a été utilisé comme moteur de calcul pour la recherche fondamentale. En concevant un algorithme d'exploration \og Top-Down \fg{} exploitant la monotonie géométrique (retrait progressif de simplexes propres de la pseudosphère), j'ai exploré expérimentalement certaines limites de calculabilité du système. Pour un système à 3 processus ($n=2$) tolérant $t=1$ crash et cherchant un consensus binaire ($k=1$), les premières conditions solubles apparaissent après le retrait de 3 simplexes propres de $\Ps$ : les plus grandes conditions solubles en contiennent 5 sur 8.
+
+\textbf{Prolongement :} Cette version ajoute un résultat obtenu après le stage. Pour le consensus ($k=1$), le retour arrière est inutile : la solubilité se lit sur les composantes connexes de $U(t,n,K)$, en temps polynomial en la taille de ce complexe. Pour deux valeurs, une plus grande condition soluble se calcule par un couplage maximum dans un graphe biparti.
+
+\medskip\noindent\textbf{Mots-clés :} \emph{Systèmes Distribués, Géométrie Combinatoire, $k$-Set Agreement, Complexe Simplicial, Optimisation Algorithmique, CSP, Heuristique, Composantes Connexes, Couplage Biparti.}
+\newpage{\footnotesize\setlength{\parskip}{-1pt}\tableofcontents}\newpage
+
+\section{Introduction}
+\subsection{Le laboratoire d'accueil et le contexte}
+Les travaux présentés dans ce rapport ont été réalisés au sein du \textbf{Laboratoire d'Informatique et Systèmes (LIS)}, situé sur le campus de Luminy à Marseille. Le stage s'est déroulé sous la supervision de M. \textbf{Yannis Coutouly}, au sein de l'équipe \textbf{DALGO} (\emph{Données, Algorithmique et Géométrie}), dont les activités de recherche couvrent notamment l'informatique distribuée par approches géométriques.
+
+Ce stage s'inscrit dans un projet de recherche consacré à l'étude des limites de la calculabilité dans les systèmes distribués asynchrones. Plus précisément, les travaux menés portent sur l'analyse de problèmes de calcul distribué à l'aide d'outils issus de la géométrie combinatoire. Ces approches permettent de modéliser les états d'exécution d'un système distribué au moyen de structures mathématiques, telles que les complexes simpliciaux, largement utilisées dans la littérature scientifique du domaine. Dans ce contexte, l'objectif général est de mieux caractériser les conditions sous lesquelles certains problèmes distribués peuvent être résolus, malgré les contraintes imposées par l'asynchronisme et les limitations théoriques connues.
+
+\subsection{Présentation informelle du domaine}
+Pour appréhender intuitivement les enjeux de l'informatique distribuée, il convient d'imaginer un groupe de coordonnateurs devant se mettre d'accord sur un plan d'action commun. Ces entités ne peuvent pas communiquer de vive voix. Elles disposent uniquement d'un tableau d'affichage central. Chaque coordonnateur agit à son propre rythme : il épingle son information sur le tableau, puis prend immédiatement une photographie de l'état actuel de ce dernier. En raison de délais de déplacement imprévisibles, un coordonnateur très rapide prendra une photo d'un tableau presque vide, tandis qu'un autre, arrivant plus tard, observera les messages de ses collègues. La problématique consiste à concevoir un ensemble de règles permettant à ces acteurs de prendre une décision finale cohérente (un accord) uniquement à partir de ces photographies asynchrones et asymétriques.
+
+\subsection{Contexte formel et problématique des pannes}
+Dans la réalité des systèmes informatiques, ces entités correspondent à des processus de calcul. L'asynchronisme du réseau rend l'ordre d'exécution des tâches totalement imprévisible. À cette incertitude temporelle s'ajoute la problématique des défaillances matérielles ou logicielles : un ou plusieurs processus peuvent cesser de fonctionner à tout moment de manière silencieuse (pannes ou \emph{crashes}). Le système doit alors être conçu pour garantir son fonctionnement et l'atteinte d'un accord partiel malgré ces interruptions définitives. Ce défi de résilience constitue le cœur de la théorie de la calculabilité distribuée.
+
+\subsection{Objectifs du stage}
+L'objectif principal de ce stage consiste à concevoir un outil permettant l'énumération de solutions pour un problème d'accord spécifique, nommé le $k$-Set Agreement. Face à l'immensité de l'espace des exécutions possibles, la recherche s'est articulée autour de deux missions techniques majeures :
+\begin{enumerate}
+\item L'élaboration d'un solveur algorithmique optimisé, capable de traduire les contraintes géométriques du réseau en un problème informatique décidable sans succomber à une explosion combinatoire.
+\item L'utilisation de cet outil pour explorer et cartographier les configurations initiales maximales permettant à un système défaillant d'atteindre un accord.
+\end{enumerate}
+
+\subsection{Présentation des sections}
+La section 2 pose le cadre formel en définissant les concepts fondamentaux des systèmes distribués. La section 3 expose la modélisation de ces systèmes par la géométrie combinatoire et présente l'équivalence entre l'accord distribué et la coloration simpliciale. La section 4 détaille la conception de l'architecture logicielle du solveur et la formulation de la recherche sous la forme d'un problème de satisfaction de contraintes. La section 5 présente l'optimisation de ce solveur via une heuristique géométrique. La section 6 dresse son évaluation expérimentale. La section 7 exploite l'outil optimisé pour l'exploration des conditions maximales de calculabilité. La section 8, ajoutée après le stage, explique comment se passer du retour arrière quand $k=1$. La section 9 conclut et propose des perspectives. Enfin, la section 10 présente un bilan personnel de ce stage de recherche.
+
+\section{Définitions et Concepts Fondamentaux}
+Afin de structurer l'analyse, cette section définit formellement les entités, les modèles de communication et les problèmes algorithmiques abordés.
+
+\subsection{Système Distribué et Asynchronisme}
+Un \textbf{système distribué} est défini comme un ensemble fini de $n+1$ processus indépendants, noté $\Pi_n=\{p_0,p_1,\dots,p_n\}$. Ces processus ne partagent aucune horloge globale. Le système opère de manière \textbf{asynchrone}, signifiant que le délai nécessaire à l'exécution d'une instruction par un processus est arbitraire (fini mais non borné). Il est dit \textbf{$t$-résilient} s'il a la capacité de garantir son fonctionnement malgré la défaillance (arrêt définitif) d'au plus $t$ processus.
+
+\subsection{Modèle de Communication et Immediate Snapshot}
+Dans le cadre de cette étude, la communication s'effectue par le biais d'une mémoire partagée structurée autour d'un objet de type \textbf{Immediate Snapshot} (IS). Ce modèle repose sur une opération atomique regroupant deux actions consécutives et indivisibles :
+\begin{itemize}
+\item \textbf{Écrire (Write) :} le processus dépose sa valeur ou son état interne dans la mémoire partagée.
+\item \textbf{Lire (Snapshot) :} le processus capture instantanément l'intégralité du contenu de la mémoire à un instant précis.
+\end{itemize}
+La concurrence asynchrone permet à plusieurs processus d'exécuter cette opération IS simultanément.
+
+\subsection{États Locaux et Globaux}
+\begin{itemize}
+\item L'\textbf{état local} d'un processus correspond à sa valeur initiale combinée à l'ensemble des informations récupérées lors de son exécution de l'opération de \emph{snapshot}.
+\item L'\textbf{état global} (ou configuration) du système représente l'union des états locaux d'un sous-ensemble donné de processus ayant interagi.
+\end{itemize}
+
+\subsection{Tâche Distribuée, Consensus et $k$-Set Agreement}
+Une \textbf{tâche distribuée} est un problème formel défini par un triplet $(\mathcal I,\mathcal O,\Delta)$. L'élément $\mathcal I$ désigne l'ensemble des configurations d'entrée, $\mathcal O$ l'ensemble des configurations de sortie permises, et $\Delta$ la relation associant les entrées aux sorties valides.
+
+Le problème de référence dans ce domaine est le \textbf{Consensus}, qui exige que l'ensemble des processus non défaillants s'accorde sur une unique valeur parmi celles proposées initialement. En raison de l'impossibilité démontrée d'atteindre le consensus strict dans les environnements asynchrones sujets aux pannes, des relaxations sont nécessaires. Le problème du \textbf{$k$-Set Agreement} stipule que les processus doivent décider d'un ensemble de valeurs tel que le nombre total de valeurs distinctes retenues par le système ne dépasse pas la constante $k$ (avec $1\le k\le n+1$).
+
+\section{Modélisation Géométrique de la Calculabilité}
+\subsection{Les Complexes Simpliciaux}
+Pour contourner la complexité temporelle des exécutions, la recherche s'appuie sur la géométrie combinatoire. Soit $V$ un ensemble fini de sommets. Un \textbf{simplexe} $\sigma$ abstrait est un sous-ensemble fini de $V$. Un \textbf{complexe simplicial} $\mathcal C$ est une famille de simplexes vérifiant les deux propriétés suivantes :
+\begin{itemize}
+\item \textbf{Fermeture par inclusion :} si $\sigma\in\mathcal C$ et $\tau\subseteq\sigma$, alors $\tau\in\mathcal C$ ;
+\item \textbf{Présence des singletons :} pour tout sommet $v\in V$, $\{v\}\in\mathcal C$.
+\end{itemize}
+La \textbf{dimension} d'un simplexe $\sigma$ est $\#\sigma-1$, c'est-à-dire sa cardinalité moins un. Un simplexe est dit \textbf{maximal} s'il n'est inclus dans aucun autre simplexe de $\mathcal C$.
+
+Dans cette modélisation, un sommet représente l'état local d'un processus. Un simplexe correspond à un état global du système. Un simplexe maximal modélise une exécution complète où tous les processus valides ont terminé leur communication.
+\begin{figure}[ht]\centering\includegraphics[width=.8\textwidth]{pseudosphere}
+\caption{À gauche : représentation d'un simplexe à 2 processus. À droite : la pseudosphère correspondante, modélisant l'ensemble des configurations initiales possibles pour ces processus.}\end{figure}
+
+Le déroulement d'un algorithme distribué se traduit par l'évolution entre deux structures géométriques :
+\begin{itemize}
+\item \textbf{La Pseudosphère des entrées $\Ps$ :} pour un complexe d'entrée $\I$ et un ensemble de processus $\Pi$, elle est définie par $\Ps=\I\times\Pi$. Elle représente la structure géométrique symétrique modélisant toutes les combinaisons de valeurs initiales possibles associées aux processus.
+\item \textbf{Le Complexe de Protocole $\mathcal P$ :} il représente l'ensemble des exécutions possibles après la communication via l'objet \emph{Immediate Snapshot}.
+\end{itemize}
+\begin{figure}[ht]\centering\figsubdivision{Simplexe $\sigma$}
+\caption{Exemple de subdivision géométrique induite par l'objet \emph{Immediate Snapshot} pour 2 processus. Le simplexe d'entrée $\sigma$ est éclaté en un complexe $\mathcal P$ constitué de deux simplexes maximaux $\tau_1$ et $\tau_2$, modélisant l'incertitude et les vues asynchrones des processus.}\end{figure}
+
+\subsection{Caractérisation : du $k$-Set Agreement à la Coloration}\label{sec:carac}
+La décision de la résolubilité du $k$-Set Agreement sur un système défaillant a récemment été caractérisée de manière formelle. Les travaux de Coutouly et Godard (2025) \cite{cg25} démontrent que cette décision repose sur l'existence d'une fonction simpliciale définie sur un complexe auxiliaire.
+
+Pour une condition d'entrée $K\subseteq\Ps$ et un système à $n+1$ processus tolérant au plus $t$ pannes, on définit d'abord le complexe $U(t,n,K)$ comme suit \cite{sujet} :
+\[V(U(t,n,K))=\{\sigma\in K\mid\dim(\sigma)\ge n-t\}\]
+et les simplexes de $U(t,n,K)$ sont les chaînes $\chain$ telles que $\sigma_1\subseteq\sigma_2\subseteq\dots\subseteq\sigma_r\in K$.
+
+Selon ce résultat, la tâche du $k$-Set Agreement est soluble sur la condition d'entrée $K$ dans le modèle \emph{Immediate Snapshot} $t$-résilient si et seulement s'il existe une \textbf{fonction simpliciale}
+\[\delta:V(U(t,n,K))\to\skel^{k-1}(\I)\]
+qui respecte la relation de validité $\Delta$, avec :
+\begin{itemize}
+\item $\delta$ : la fonction simpliciale associant à chaque état local (sommet de $U(t,n,K)$) une valeur de décision valide.
+\item $U(t,n,K)$ : le complexe auxiliaire construit à partir de la condition $K$, dont les sommets sont les simplexes de $K$ de dimension au moins $n-t$. Il modélise les configurations d'entrée accessibles au système après d'éventuelles pannes.
+\item $\skel^{k-1}(\I)$ : le $(k-1)$-squelette du complexe d'entrée $\I$, c'est-à-dire l'ensemble de tous ses simplexes de dimension strictement inférieure à $k$ (aussi appelé complexe $OUT$). Son utilisation garantit qu'au plus $k$ valeurs distinctes puissent être décidées par les processus.
+\item $\Delta$ : la relation de validité de la tâche, qui impose qu'un processus ne puisse décider qu'une valeur observée dans son état local.
+\end{itemize}
+
+Cette caractérisation fondamentale établit une équivalence stricte entre l'accord distribué et un problème de \textbf{coloration simpliciale}. Résoudre le $k$-Set Agreement revient à affecter une couleur (une valeur de décision valide issue de $\Delta$) à chaque sommet de $U(t,n,K)$, en respectant la contrainte suivante : pour tout simplexe $\chain\in U(t,n,K)$, l'ensemble $\dc$ forme un simplexe de $\skel^{k-1}(\I)$, ce qui garantit qu'au plus $k$ valeurs distinctes sont décidées. De par la nature finie de ces structures, la calculabilité est formellement décidable par l'énumération de ces fonctions simpliciales \cite{cg25}.
+
+\section{Conception et Développement du Solveur}
+L'objectif principal de ce stage consistait à concevoir un outil capable d'énumérer automatiquement les fonctions simpliciales $\delta$ caractérisant la solvabilité du problème du $k$-Set Agreement. La mise en œuvre de cet outil a nécessité plusieurs phases de conception, allant de l'identification des limites des premières approches jusqu'à la définition d'une architecture logicielle adaptée à la manipulation des complexes simpliciaux.
+
+\subsection{Limites des approches initiales}
+Les premières expérimentations reposaient sur une représentation directe des complexes simpliciaux à l'aide de structures natives du langage Python, notamment des collections de type \texttt{frozenset}. Cette approche permettait de manipuler rapidement des exemples de petite taille mais présentait plusieurs limitations importantes.
+
+Tout d'abord, ces structures ne portaient aucune information géométrique intrinsèque. Un ensemble de sommets représenté par un \texttt{frozenset} ne permettait pas de distinguer automatiquement un simplexe maximal d'un simplexe inclus dans un autre, ni de garantir le respect des propriétés de fermeture et de présence des singletons caractéristiques des complexes simpliciaux.
+
+Par ailleurs, de nombreuses informations structurelles devaient être recalculées à chaque étape de l'algorithme. Les opérations de détermination des dimensions, de vérification des inclusions ou d'identification des simplexes maximaux devenaient rapidement coûteuses lorsque la taille des complexes augmentait.
+
+Enfin, l'algorithme initial reposait sur un parcours en profondeur naïf (\emph{Backtracking}) dont l'ordre de sélection des sommets dépendait essentiellement de l'organisation interne des structures de données. Les conflits géométriques étaient alors détectés très tardivement dans l'exploration, ce qui entraînait une croissance exponentielle du nombre d'états visités et rendait rapidement les calculs impraticables.
+
+\subsection{Refonte architecturale}
+Afin de remédier à ces limitations, une refonte complète de l'architecture logicielle a été réalisée en adoptant une approche orientée objet. Deux classes principales ont été développées :
+\begin{itemize}
+\item \texttt{Simplex} : cette classe représente un simplexe individuel $\sigma\subseteq V$ et fournit les opérations nécessaires à la manipulation de ses sommets ainsi qu'au calcul de sa dimension $\dim(\sigma)=\#\sigma-1$.
+\item \texttt{SimplicialComplex} : cette classe représente un complexe simplicial $\mathcal C$ complet. Elle garantit automatiquement les deux propriétés de définition (fermeture par inclusion et présence des singletons) et maintient la liste des simplexes maximaux de $\mathcal C$.
+\end{itemize}
+Cette organisation permet de séparer clairement la gestion des structures géométriques de la logique de résolution. Les propriétés géométriques du complexe sont garanties par les classes de représentation, tandis que le solveur peut se concentrer exclusivement sur la recherche des fonctions simpliciales $\delta$ admissibles.
+
+\subsection{Formulation en problème de satisfaction de contraintes}
+Une fois la structure logicielle stabilisée, la recherche d'une fonction simpliciale $\delta$ valide a été reformulée sous la forme d'un \emph{Problème de Satisfaction de Contraintes} (Constraint Satisfaction Problem, CSP). Cette modélisation repose sur les éléments suivants :
+\begin{itemize}
+\item \textbf{Variables :} les sommets du complexe $U(t,n,K)$, c'est-à-dire les simplexes de la condition d'entrée $K$ de dimension au moins $n-t$.
+\item \textbf{Domaines :} l'ensemble des valeurs admissibles pour chaque sommet. Les domaines sont restreints par la relation de validité $\Delta$, qui impose qu'un processus ne puisse décider qu'une valeur présente dans son état local.
+\item \textbf{Contrainte de simplicialité :} pour tout simplexe $\chain\in U(t,n,K)$, l'ensemble $\dc$ doit former un simplexe de $\skel^{k-1}(\I)$, ce qui implique qu'au plus $k$ valeurs distinctes sont décidées sur tout simplexe.
+\end{itemize}
+Cette reformulation permet de transformer un problème géométrique abstrait en un problème combinatoire classique, pouvant être résolu par des techniques de recherche sous contraintes.
+
+\section{Optimisation de la Recherche}
+La formulation en CSP permet d'établir un cadre algorithmique rigoureux pour la recherche de fonctions simpliciales $\delta$ valides. Cependant, l'espace des solutions potentielles demeure extrêmement vaste. Cette section présente le mécanisme de recherche utilisé ainsi que les optimisations développées afin de limiter l'explosion combinatoire inhérente au problème.
+
+\subsection{Arbre de recherche et parcours par retour arrière}
+La résolution du CSP est effectuée à l'aide d'un algorithme de recherche par retour arrière (\emph{Backtracking}). Chaque nœud de l'arbre de recherche représente une affectation partielle de $\delta$, c'est-à-dire une assignation de valeurs à un sous-ensemble des sommets de $U(t,n,K)$. Lorsqu'une nouvelle valeur est attribuée à un sommet, l'algorithme descend d'un niveau dans l'arbre. À l'inverse, lorsqu'une affectation viole la contrainte de simplicialité, la branche correspondante est abandonnée et l'exploration reprend à partir du dernier choix valide.
+\begin{figure}[ht]\centering\figarbre{Valide}{Conflit}
+\caption{Schématisation du processus de recherche par retour arrière (\emph{Backtracking}). Les branches représentant des assignations partielles incompatibles avec la contrainte globale sont élaguées ($\times$), évitant l'exploration des sous-arbres associés.}\end{figure}
+
+À chaque étape, l'algorithme vérifie si les affectations déjà réalisées maintiennent la simplicialité de $\delta$. Dès qu'un simplexe $\chain\in U(t,n,K)$ est tel que $\dc$ n'est pas un simplexe de $\skel^{k-1}(\I)$, la branche est immédiatement élaguée.
+
+\subsection{Limites d'une exploration naïve}
+Malgré cet élagage, la recherche demeure de nature exponentielle. En notant $|V_U|$ le nombre de sommets de $U(t,n,K)$ et $D$ le nombre moyen de valeurs admissibles pour chaque sommet, la taille de l'espace de recherche est bornée par :
+\[\mathcal O(D^{|V_U|}).\]
+Une exploration naïve conduit généralement à la détection tardive des violations de la contrainte de simplicialité. Les affectations sont alors propagées sur une grande partie de $U(t,n,K)$ avant qu'un conflit n'apparaisse, ce qui provoque une croissance rapide du nombre de branches explorées. Cette observation a motivé la conception d'une stratégie d'exploration capable de provoquer les conflits le plus tôt possible dans l'arbre de recherche.
+
+\subsection{Principe du \emph{Fail-First}}
+Les optimisations développées reposent sur le principe du \emph{Fail-First}, largement utilisé dans les problèmes de satisfaction de contraintes. L'idée consiste à orienter l'exploration vers les zones les plus contraignantes du problème afin de détecter rapidement les affectations incompatibles avec la simplicialité de $\delta$. Plus une contradiction est découverte près de la racine de l'arbre, moins le solveur consacre de temps à explorer des branches qui ne pourront jamais conduire à une fonction simpliciale valide.
+
+\subsection{Heuristique géométrique}
+L'heuristique finale repose sur la combinaison de deux stratégies complémentaires exploitant la structure de $U(t,n,K)$.
+\subsubsection{Groupement par simplexes maximaux (\emph{Simplex-First})}
+La contrainte de simplicialité s'applique à chaque simplexe de $U(t,n,K)$. Il est donc pertinent de compléter l'affectation de $\delta$ sur l'ensemble des sommets d'un même simplexe avant d'en commencer un autre. En notant $\sigma^*=\chain$ un simplexe de $U(t,n,K)$, cette stratégie force l'algorithme à vérifier rapidement si $\dc$ forme bien un simplexe de $\skel^{k-1}(\I)$, et limite la profondeur nécessaire pour détecter une violation.
+\begin{figure}[ht]\centering\figsimplexfirst
+\caption{Illustration de l'heuristique \emph{Simplex-First}. L'algorithme contraint le solveur à assigner tous les sommets d'un simplexe maximal (ex : Simplexe 1) avant d'évaluer les simplexes adjacents (2 et 3), garantissant une vérification locale rapide des contraintes géométriques.}\end{figure}
+\subsubsection{Tri par domaines (\emph{Smallest-Domain})}
+À l'intérieur d'un même simplexe de $U(t,n,K)$, les sommets sont ordonnés selon la taille croissante de leur domaine admissible. Les sommets les plus contraints, ceux pour lesquels $|\Delta(\sigma_i)|$ est le plus petit, sont ainsi traités en priorité. Cette approche réduit le facteur de branchement de l'arbre de recherche et augmente la probabilité de détecter rapidement une affectation invalide.
+\begin{figure}[ht]\centering\figdomaines{Vue :}{Domaine :}{valeur}{valeurs}{Ordre d'étude :}{1\textsuperscript{er}}{2\textsuperscript{e}}{3\textsuperscript{e}}
+\caption{Heuristique \emph{Smallest-Domain} appliquée au sein d'un simplexe maximal. La position géométrique d'un état reflète sa dimension : un sommet (dimension 0), une arête (dimension 1), ou l'intérieur (dimension 2). Les états de plus faible dimension possèdent un domaine de couleurs admissibles plus restreint et sont coloriés en priorité afin de minimiser le facteur de branchement local.}\end{figure}
+
+\subsection{Heuristique finale}
+L'heuristique retenue combine les deux approches précédentes :
+\begin{enumerate}
+\item sélectionner en priorité les sommets appartenant à un même simplexe de $U(t,n,K)$ (\emph{Simplex-First}) ;
+\item traiter, au sein de ce simplexe, les sommets $\sigma_i$ possédant les plus petits domaines admissibles $|\Delta(\sigma_i)|$ (\emph{Smallest-Domain}).
+\end{enumerate}
+Cette stratégie hybride permet de concentrer l'exploration sur les contraintes les plus restrictives et réduit considérablement la taille effective de l'arbre de recherche.
+
+\section{Évaluation Expérimentale}
+L'objectif de cette section est d'évaluer l'impact des optimisations introduites dans le solveur sur la recherche effective des fonctions simpliciales $\delta:V(U(t,n,K))\to\skel^{k-1}(\I)$.
+\subsection{Objectifs de l'évaluation}
+L'heuristique présentée au chapitre précédent a été conçue afin de détecter les violations de la contrainte de simplicialité le plus tôt possible dans l'arbre de recherche. La question principale est donc de déterminer dans quelle mesure cette stratégie permet effectivement de réduire l'effort de calcul nécessaire. L'objectif n'est pas de modifier la complexité de cette recherche, qui reste exponentielle en $|V(U(t,n,K))|$ dans le pire des cas, mais d'améliorer son comportement pratique sur les instances rencontrées. La section~\ref{sec:rapide} montre qu'un autre algorithme évite cette exponentielle lorsque $k=1$.
+\subsection{Méthodologie expérimentale}
+Dans le cadre d'un CSP, le temps d'exécution seul constitue un indicateur peu fiable car il dépend fortement de l'environnement matériel. Afin d'obtenir une mesure indépendante, le solveur a été instrumenté pour comptabiliser le \textbf{nombre total de branches explorées} dans l'arbre de recherche, c'est-à-dire le nombre d'affectations partielles de $\delta$ visitées avant de conclure.
+
+Quatre stratégies ont été comparées :
+\begin{itemize}
+\item une exploration naïve sans heuristique particulière ;
+\item un tri global des sommets selon la taille de leur domaine admissible (\emph{Smallest-Domain}) ;
+\item un groupement par simplexes maximaux seul (\emph{Simplex-First}) ;
+\item l'heuristique hybride développée durant ce stage, combinant les deux.
+\end{itemize}
+Les expérimentations ont été réalisées sur une série de complexes $U(t,n,K)$ asymétriques de tailles croissantes générés automatiquement.
+\subsection{Résultats}
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{heuristiques}
+\caption{Comparaison des différentes stratégies sur des complexes aléatoires de taille croissante ($n=3$). À gauche, nombre de branches explorées ; à droite, temps d'exécution. Les axes verticaux sont en échelle logarithmique.}\label{fig:heur}\end{figure}
+Les résultats obtenus sont présentés à la figure~\ref{fig:heur}. L'utilisation isolée de l'heuristique \emph{Smallest-Domain} est la plus mauvaise des quatre stratégies, y compris face à l'approche naïve : trier globalement par taille de domaine disperse les affectations entre des simplexes éloignés, et les violations sont détectées très tardivement.
+
+À l'inverse, les deux stratégies qui regroupent les affectations par simplexes de $U(t,n,K)$ explorent moins de branches que l'approche naïve sur toutes les tailles testées. Elles provoquent l'apparition précoce des conflits et permettent un élagage plus agressif.
+\subsection{Analyse}
+Le gain observé provient d'une diminution du nombre d'affectations partielles de $\delta$ effectivement visitées. L'approche \emph{Simplex-First} est l'élément déterminant : en concentrant la recherche sur un simplexe complet $\chain$ avant de passer au suivant, elle permet de vérifier rapidement si $\dc$ forme un simplexe de $\skel^{k-1}(\I)$. L'ajout du tri \emph{Smallest-Domain} à l'intérieur d'un simplexe n'apporte qu'une différence faible sur ces instances : les deux courbes sont presque confondues.
+\subsection{Bilan}
+L'évaluation expérimentale montre que l'heuristique développée réduit l'espace de recherche exploré. Cette amélioration a rendu possible l'utilisation du solveur pour l'exploration des conditions maximales présentée dans la suite.
+
+\section{Exploration des Conditions Maximales}
+L'optimisation du solveur présentée dans les chapitres précédents avait pour objectif de rendre possible l'exploration effective de certaines propriétés de calculabilité des systèmes distribués. Une fois cet outil stabilisé et validé, il a été utilisé pour étudier les \emph{conditions maximales} de résolubilité du problème du $k$-Set Agreement. Cette étude constitue la seconde contribution principale du stage.
+\subsection{Impossibilité sur la pseudosphère complète}
+Considérons un système composé de trois processus ($n=2$, soit $|\Pi|=3$), tolérant une panne franche ($t=1$), dans lequel l'objectif est d'atteindre un consensus strict ($k=1$). L'ensemble des configurations initiales possibles est représenté par la pseudosphère complète $\Ps$. Dans le cas binaire étudié (valeurs dans $\{0,1\}$ pour chacun des 3 processus), $\Ps$ est constituée de \textbf{huit simplexes maximaux}, tous de dimension 2 : un triangle pour chacune des $2^3$ affectations de valeurs. Dans deux d'entre eux, tous les processus proposent la même valeur. Cette structure possède la forme combinatoire d'un octaèdre.
+
+L'application du solveur à $U(1,2,\Ps)$ ne permet de trouver aucune fonction simpliciale $\delta:V(U(1,2,\Ps))\to\skel^0(\I)$ satisfaisant la relation de validité $\Delta$. Ce résultat est cohérent avec les théorèmes classiques d'impossibilité du consensus asynchrone : la pseudosphère complète constitue un espace connexe, et cette connexité empêche l'existence d'une telle fonction $\delta$.
+\subsection{Définition d'une condition maximale}
+Une \emph{condition d'entrée} est un sous-complexe $K\subseteq\Ps$. On dit que $K$ est \textbf{soluble} pour les paramètres $(k,t)$ s'il existe une fonction simpliciale $\delta:V(U(t,n,K))\to\skel^{k-1}(\I)$ respectant $\Delta$. Dans la suite, une condition est décrite par ses simplexes propres, c'est-à-dire par les simplexes maximaux de $\Ps$ qu'elle conserve.
+\begin{definition}\label{def:max}Une condition $K\subseteq\Ps$ est dite \emph{maximale} pour $(k,t)$ lorsque :
+\begin{enumerate}
+\item $K$ est soluble ;
+\item pour tout simplexe propre $\sigma\in\Ps\setminus K$, la condition étendue $K\cup\{\sigma\}$ n'est plus soluble.
+\end{enumerate}\end{definition}
+Autrement dit, toute extension d'une condition maximale réintroduit une impossibilité. Il faut distinguer cette notion, relative à l'inclusion, de celle de condition soluble \emph{de taille maximum} : une condition de taille maximum est toujours maximale, mais la réciproque est fausse (section~\ref{sec:resmax}).
+\subsection{Principe de monotonie}
+La recherche de conditions maximales repose sur une propriété de monotonie.
+\begin{theoreme}[Monotonie]\label{th:mono}Si $K\subseteq\Ps$ est soluble pour $(k,t)$, alors tout sous-complexe $K'\subseteq K$ est également soluble pour $(k,t)$.\end{theoreme}
+\begin{proof}Supposons qu'il existe $\delta:V(U(t,n,K))\to\skel^{k-1}(\I)$ une fonction simpliciale respectant $\Delta$. Puisque $K'\subseteq K$, tout simplexe $\sigma\in K'$ vérifiant $\dim(\sigma)\ge n-t$ appartient aussi à $K$, donc $V(U(t,n,K'))\subseteq V(U(t,n,K))$. De même, toute chaîne $\sigma_1\subseteq\dots\subseteq\sigma_r$ dans $K'$ est aussi une chaîne dans $K$, donc tout simplexe de $U(t,n,K')$ est un simplexe de $U(t,n,K)$. La restriction $\delta|_{V(U(t,n,K'))}$ est alors bien définie, simpliciale sur $U(t,n,K')$, et respecte toujours $\Delta$, car le domaine d'une vue ne dépend que de cette vue.\end{proof}
+\subsection{Algorithme d'exploration Top-Down}
+Afin d'exploiter cette propriété de monotonie, un algorithme d'exploration \emph{Top-Down} a été développé. L'approche consiste à partir de la pseudosphère complète $\Ps$ puis à retirer progressivement des simplexes propres jusqu'à obtenir une condition soluble.
+\begin{algorithm}[ht]\caption{Exploration Top-Down des conditions maximales}\begin{algorithmic}[1]
+\State $r\gets1$
+\While{aucune condition soluble trouvée}
+\For{chaque sous-ensemble $S\subseteq\Ps$ de $r$ simplexes propres}
+\State $K\gets\Ps\setminus S$
+\If{$U(t,n,K)$ admet une fonction $\delta$ valide}\State ajouter $K$ aux conditions trouvées\EndIf
+\EndFor
+\State $r\gets r+1$
+\EndWhile
+\end{algorithmic}\end{algorithm}
+
+Cette stratégie garantit que les conditions découvertes sont de taille maximum, donc maximales, car elles sont obtenues avec le plus faible nombre possible de suppressions de simplexes propres. Elle ne trouve pas les conditions maximales plus petites, puisqu'elle s'arrête au premier niveau contenant une solution. Afin de réduire le coût des calculs, le solveur est utilisé en mode \emph{Fast-Fail} : l'exploration d'un complexe $U(t,n,K)$ s'interrompt dès qu'une fonction $\delta$ valide est trouvée.
+\subsection{Résultats obtenus}\label{sec:resmax}
+L'algorithme a été appliqué au cas d'étude $n=2$, $t=1$, $k=1$ (consensus binaire, 3 processus, 1 panne tolérée). Aucune condition obtenue par le retrait d'un ou deux simplexes propres de $\Ps$ ne permet de résoudre le problème. Les premières conditions solubles apparaissent lorsque \textbf{trois simplexes propres} sont retirés. Les plus grandes conditions solubles sont donc constituées de
+\[5\text{ simplexes maximaux sur }8.\]
+Une énumération des $2^8$ conditions montre qu'il existe exactement cinq conditions maximales au sens de la définition~\ref{def:max} : deux de taille 5, trouvées par l'algorithme Top-Down, et trois de taille 4. La section~\ref{sec:exemple} explique ces nombres.
+\subsection{Visualisation géométrique}
+Afin de faciliter l'interprétation des résultats, un module de visualisation tridimensionnelle a été développé.
+\begin{figure}[ht]\centering\includegraphics[width=.9\textwidth]{condition_maximale}
+\caption{À gauche : pseudosphère complète $\Ps$ composée de huit simplexes propres maximaux. À droite : exemple de condition maximale $K$ obtenue après retrait de trois simplexes propres, pour laquelle il existe une fonction simpliciale $\delta:V(U(1,2,K))\to\skel^0(\I)$ valide.}\label{fig:cond}\end{figure}
+La figure~\ref{fig:cond} compare la structure initiale et l'une des conditions maximales identifiées. La pseudosphère complète $\Ps$ présente une forte connectivité géométrique qui empêche l'existence d'une fonction simpliciale $\delta$ valide. À l'inverse, le retrait de trois simplexes propres introduit une rupture structurelle suffisante pour permettre la construction d'une telle fonction.
+\subsection{Bilan}
+L'utilisation du solveur développé durant ce stage a permis d'explorer systématiquement l'espace des conditions d'entrée associées au consensus binaire ($k=1$, $t=1$, $n=2$). Les expérimentations confirment que $\Ps$ est insoluble, et que les plus grandes conditions solubles s'obtiennent en retirant exactement trois simplexes propres. Ces résultats illustrent l'intérêt d'une approche combinant la caractérisation formelle de \cite{cg25} et l'exploration algorithmique pour l'étude des limites de la calculabilité distribuée.
+
+\section{Se passer du retour arrière}\label{sec:rapide}
+Cette section a été ajoutée après le stage. Elle décrit le module \texttt{solvers/\allowbreak fast\_solver.py}. Les sections précédentes accélèrent une recherche qui reste exponentielle ; ici, on montre que cette recherche est inutile dans deux cas, $k>t$ et $k=1$, et on indique ce qui reste difficile.
+
+On note $\val(\sigma)$ l'ensemble des valeurs présentes dans une vue $\sigma$ : c'est son domaine. On suppose que toutes les facettes de $K$ ont $n+1$ sommets, et on note $F$ leur nombre. Une \emph{vue minimale} est une vue de $n+1-t$ sommets.
+
+\subsection{Cas $k>t$ : toujours soluble}
+\begin{proposition}Si $k>t$, toute condition $K$ est soluble.\end{proposition}
+\begin{proof}Dans une chaîne d'éléments distincts de $U(t,n,K)$, les tailles des vues sont strictement croissantes et comprises entre $n+1-t$ et $n+1$. Une chaîne contient donc au plus $t+1\le k$ vues, et ne peut porter plus de $k$ valeurs. N'importe quel choix $\delta(\sigma)\in\val(\sigma)$ convient.\end{proof}
+
+\subsection{Cas $k=1$ : composantes connexes}
+\begin{theoreme}\label{th:comp}Pour $k=1$, $K$ est soluble si et seulement si, pour chaque composante connexe $C$ de $U(t,n,K)$, l'intersection $D_C=\bigcap_{\sigma\in C}\val(\sigma)$ est non vide. Le nombre de fonctions $\delta$ valides est $\prod_C|D_C|$.\end{theoreme}
+\begin{proof}Pour $k=1$, les simplexes de $\skel^0(\I)$ sont des sommets : deux vues d'une même chaîne reçoivent la même valeur. De proche en proche, $\delta$ est constante sur chaque composante connexe, et cette constante doit appartenir au domaine de toutes ses vues, donc à $D_C$. Réciproquement, choisir pour chaque composante une valeur de $D_C$ donne une fonction simpliciale valide. Ces choix sont indépendants, d'où le produit.\end{proof}
+Il n'est même pas nécessaire de construire $U(t,n,K)$.
+\begin{lemme}Les composantes connexes de $U(t,n,K)$ et les ensembles $D_C$ sont déterminés par les facettes de $K$ et leurs vues minimales.\end{lemme}
+\begin{proof}Toute vue $\tau$ d'une facette $\sigma$ contient une vue minimale $\mu$ de $\sigma$, et $\mu\subseteq\tau\subseteq\sigma$ est une chaîne : $\tau$, $\mu$ et $\sigma$ sont dans la même composante. Deux facettes ayant une vue commune ont donc une vue minimale commune. De plus $\val(\mu)\subseteq\val(\tau)$, donc $\tau$ ne restreint pas l'intersection.\end{proof}
+L'algorithme parcourt les facettes, et réunit par une structure \emph{union-find} celles qui partagent une vue minimale.
+\begin{algorithm}[ht]\caption{Décision pour $k=1$}\begin{algorithmic}[1]
+\For{chaque facette $\sigma$ de $K$}
+\State $A(\sigma)\gets\val(\sigma)$
+\For{chaque vue minimale $\mu\subset\sigma$}
+\State $A(\sigma)\gets A(\sigma)\cap\val(\mu)$
+\State réunir $\sigma$ avec la première facette rencontrée contenant $\mu$
+\EndFor
+\EndFor
+\State \Return vrai si $\bigcap_{\sigma\in C}A(\sigma)\ne\emptyset$ pour chaque classe $C$
+\end{algorithmic}\end{algorithm}
+
+Le nombre d'opérations sur les vues est de l'ordre de $F\binom{n+1}{t}$, au lieu d'une recherche dans un espace de taille $\mathcal O(D^{|V_U|})$. L'algorithme est polynomial en la taille de $U(t,n,K)$. Il faut garder à l'esprit que la pseudosphère complète à $v$ valeurs compte elle-même $F=v^{n+1}$ facettes.
+
+\subsection{Plus grande condition pour $k=1$ : un ensemble stable}
+L'algorithme Top-Down teste jusqu'à $2^F$ conditions. Le lemme suivant permet de l'éviter.
+\begin{lemme}\label{lem:compte}Pour $k=1$, une facette $\sigma$ peut décider $d$ si et seulement si $d$ apparaît plus de $t$ fois dans $\sigma$.\end{lemme}
+\begin{proof}Décider $d$ exige que $d$ appartienne à toutes les vues minimales de $\sigma$. Celles-ci s'obtiennent en retirant $t$ sommets quelconques : l'une d'elles évite $d$ exactement quand $d$ apparaît au plus $t$ fois.\end{proof}
+Intuitivement, si $d$ apparaît au plus $t$ fois, tous les processus qui la proposent peuvent tomber en panne, et les survivants ne l'ont jamais vue.
+
+On construit le \textbf{graphe des conflits} $G$ : ses nœuds sont les couples $(\sigma,d)$ autorisés par le lemme~\ref{lem:compte}, et deux nœuds $(\sigma,d)$, $(\sigma',d')$ sont reliés si $d\ne d'$ et si $\sigma$ et $\sigma'$ ont une vue commune (en particulier si $\sigma=\sigma'$).
+\begin{theoreme}\label{th:stable}Pour $k=1$, un ensemble de facettes $K$ est soluble si et seulement s'il existe un ensemble stable de $G$ contenant exactement un nœud $(\sigma,d)$ pour chaque $\sigma\in K$. La taille maximum d'une condition soluble est donc la taille maximum d'un stable de $G$.\end{theoreme}
+\begin{proof}Si $K$ est soluble, on prend $d=\delta(\sigma)$ pour chaque facette : ces nœuds existent d'après le lemme~\ref{lem:compte}, et deux facettes ayant une vue commune décident la même valeur, donc il n'y a pas de conflit. Réciproquement, étant donné un tel stable, on attribue à chaque vue la valeur choisie par une facette qui la contient. Cette valeur ne dépend pas de la facette, sinon il y aurait conflit ; elle appartient à la vue d'après le lemme~\ref{lem:compte} ; et toute chaîne, incluse dans une facette, est monochrome. Enfin, un stable de $G$ contient au plus un nœud par facette.\end{proof}
+\paragraph{Deux valeurs.} Toute arête relie un nœud qui décide 0 à un nœud qui décide 1 : $G$ est \textbf{biparti}. D'après le théorème de König, la taille maximum d'un stable est le nombre de nœuds moins la taille d'un couplage maximum. L'algorithme de Hopcroft-Karp calcule ce couplage, et le stable s'en déduit, en temps polynomial en la taille de $G$.
+\paragraph{Trois valeurs ou plus.} Le graphe n'est plus biparti. Le module utilise alors une recherche exacte de stable maximum, exponentielle dans le pire cas.
+
+\subsection{Retour sur le cas du rapport}\label{sec:exemple}
+\begin{figure}[ht]\centering\figconflits{décide}
+\caption{Graphe des conflits pour $n=2$, $t=1$, $k=1$ et deux valeurs. Le nœud 001 représente la facette où $P_0$ et $P_1$ proposent 0 et $P_2$ propose 1. En bleu, les facettes qui ne peuvent décider que 0 ; en orange, celles qui ne peuvent décider que 1.}\label{fig:conflits}\end{figure}
+Pour $n=2$, $t=1$ et deux valeurs, chaque facette ne peut décider que sa valeur majoritaire : $G$ a 8 nœuds (figure~\ref{fig:conflits}). Les facettes 000 et 111 sont sans conflit, et les six autres forment un cycle de longueur 6. Un stable maximum de ce cycle contient 3 nœuds, d'où $2+3=5$ facettes : on retrouve sans énumération le résultat de la section~\ref{sec:resmax}. Les stables maximaux pour l'inclusion d'un cycle de longueur 6 sont au nombre de cinq : deux de taille 3 et trois de taille 2 (les paires de nœuds opposés). Ce sont exactement les deux conditions maximales de taille 5 et les trois de taille 4.
+
+\subsection{Cas $2\le k\le t$ : une recherche mieux guidée}
+Une chaîne peut ici porter plusieurs valeurs, et l'argument des composantes connexes ne s'applique plus. Je n'ai ni algorithme polynomial ni preuve de NP-difficulté pour ce cas. Le module conserve une recherche, avec deux améliorations.
+\begin{itemize}
+\item \textbf{Propagation.} Dès que $k$ valeurs distinctes sont fixées sur une chaîne, les domaines de ses autres vues sont réduits à ces $k$ valeurs. Le solveur choisit ensuite une vue de petit domaine, en privilégiant les chaînes qui ont déjà causé des échecs.
+\item \textbf{Noyaux insolubles.} Pour la plus grande condition, le solveur extrait des ensembles de facettes insolubles minimaux. D'après la monotonie (théorème~\ref{th:mono}), toute condition soluble évite au moins une facette de chaque noyau. Il retire donc un plus petit ensemble de facettes touchant tous les noyaux connus. Si le reste est soluble, il est de taille maximum ; sinon il fournit un nouveau noyau.
+\end{itemize}
+
+\subsection{Validation et résultats}
+Le nouveau solveur a été comparé à celui du stage par \texttt{tests/check\_fast\_solver.py}. Les réponses sont identiques sur toutes les conditions du cas $n=2$ à deux valeurs, pour $t\in\{1,2\}$ et $k\in\{1,2,3\}$, soit $1\,536$ instances, ainsi que sur des conditions aléatoires plus grandes. Dans ces tirages, les cas où le solveur d'origine dépasse une seconde ne sont pas comparés ; ils concernent surtout $k=2$, qui est donc le cas le moins vérifié. Le nombre de solutions donné par le théorème~\ref{th:comp} a aussi été confirmé sur 300 conditions aléatoires.
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{fast_solver_scaling_fr}
+\caption{Temps de calcul sur des pseudosphères complètes, médiane de 3 mesures, échelles logarithmiques. Les méthodes du stage sont interrompues au-delà de 30 s.}\label{fig:echelle}\end{figure}
+
+Sur la figure~\ref{fig:echelle}, la recherche du stage atteint 81 facettes pour la décision et l'algorithme Top-Down 16 facettes pour la plus grande condition. Les nouvelles méthodes traitent respectivement $19\,683$ et $2\,048$ facettes en moins d'une seconde.
+\begin{table}[ht]\centering\begin{tabular}{ccccr@{ / }l}\toprule
+$n$&$t$&$k$&valeurs&\multicolumn{2}{c}{plus grande condition}\\\midrule
+2&1&1&2&5&8\\3&1&1&2&12&16\\4&1&1&2&27&32\\2&1&1&3&12&27\\2&2&2&3&21&27\\3&2&2&3&69&81\\\bottomrule
+\end{tabular}\caption{Taille d'une plus grande condition soluble, en nombre de facettes de la pseudosphère complète.}\end{table}
+
+Des limites demeurent : pour $k=1$ avec trois valeurs, $n=4$ et $t=1$ (243 facettes), la recherche exacte n'a pas abouti en quatre minutes environ.
+
+\section{Conclusion et Perspectives}
+L'objectif de ce stage consistait à élaborer un mécanisme algorithmique permettant d'énumérer les solutions au problème du $k$-Set Agreement afin de sonder les limites de la calculabilité distribuée. Le travail a abouti à un outil de vérification autonome.
+
+La transition d'un modèle d'exécution réseau vers une problématique de recherche de fonctions simpliciales $\delta:V(U(t,n,K))\to\skel^{k-1}(\I)$ a nécessité une refonte logicielle. La traduction formelle en Problème de Satisfaction de Contraintes, couplée à l'heuristique hybride, a permis de contenir l'explosion combinatoire sur les instances étudiées. Ce solveur a rendu possible l'exécution d'un algorithme d'exploration exploitant la monotonie des conditions d'entrée. Ainsi, il a été établi que pour un système binaire de 3 processus ($n=2$) tolérant $t=1$ défaillance et cherchant un consensus ($k=1$), une plus grande condition soluble $K\subseteq\Ps$ contient exactement 5 simplexes maximaux sur 8.
+
+Le prolongement de la section~\ref{sec:rapide} montre que, pour le consensus, la difficulté venait de la méthode et non du problème : la décision se ramène à un calcul de composantes connexes, et la plus grande condition à deux valeurs à un couplage biparti. Des systèmes de 4 processus et plus deviennent ainsi accessibles.
+
+Plusieurs questions restent ouvertes. La première est la complexité du cas $2\le k\le t$ : est-il NP-complet, ou sa structure cache-t-elle aussi un algorithme polynomial ? La deuxième est l'existence d'une formule pour la taille d'une plus grande condition en fonction de $n$, $t$ et du nombre de valeurs. Enfin, l'exportation des instances vers des solveurs de contraintes industriels (tels que Z3 ou MiniZinc) permettrait de comparer la recherche restante à des standards académiques.
+
+\section{Bilan Personnel}
+Ce stage de recherche, effectué au sein de l'équipe DALGO du Laboratoire d'Informatique et Systèmes (LIS), a constitué une étape marquante dans mon cursus académique de Licence 3. Je l'ai choisi avant tout par curiosité : je souhaitais découvrir le monde de la recherche, un univers que je ne connaissais jusque-là que de l'extérieur, et mieux comprendre concrètement en quoi consiste l'activité de recherche scientifique.
+
+L'appréhension initiale face à la complexité des modèles mathématiques s'est avérée être le moteur d'une réelle montée en compétences. L'appropriation de l'état de l'art m'a imposé de dépasser le cadre théorique standard enseigné en Licence. Le processus intellectuel consistant à traduire des contraintes mathématiques abstraites en une architecture logicielle orientée objet, puis en un Problème de Satisfaction de Contraintes performant, a été particulièrement formateur et gratifiant.
+
+Sur le plan méthodologique, cette expérience m'a fait découvrir la rigueur inhérente à la démarche scientifique. J'ai saisi la nécessité d'étayer chaque optimisation algorithmique par des évaluations expérimentales rigoureuses (benchmarks), des visualisations claires et une analyse fine de l'espace de recherche. Je tiens à adresser mes remerciements à mon encadrant, Yannis Coutouly, dont les orientations pédagogiques m'ont permis de cheminer de la théorie mathématique vers l'implémentation logicielle avec un degré d'autonomie stimulant.
+
+Au-delà des compétences techniques acquises, ce stage a pleinement répondu à la curiosité qui m'avait poussé à m'y engager : il m'a offert une vision concrète et nuancée de ce qu'est la recherche, de ses exigences comme de ses satisfactions. Cette immersion a enrichi ma compréhension du métier et m'aidera à orienter mes choix futurs avec davantage de discernement, quelle que soit la voie que je déciderai d'emprunter.
+
+\appendix
+\section{Modifications depuis la version de juin 2026}\label{sec:modifs}
+\begin{itemize}
+\item Ajout de la section~\ref{sec:rapide}, et adaptation du résumé, de l'introduction et de la conclusion.
+\item Section 6 : la figure~\ref{fig:heur} montre que \emph{Smallest-Domain} seul est moins bon que l'approche naïve ; le texte affirmait qu'il l'améliorait légèrement. La quatrième stratégie de la figure est maintenant citée.
+\item Section 7.1 : les huit simplexes maximaux de $\Ps$ sont tous de dimension 2 ; le texte en décrivait six de dimension 1.
+\item Section 7 et conclusion : 5 sur 8 est la taille maximum d'une condition soluble. Il existe aussi trois conditions maximales pour l'inclusion, de taille 4, que l'algorithme Top-Down ne trouve pas.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{mrrr01} Achour Mostéfaoui, Sergio Rajsbaum, Michel Raynal et Matthieu Roy. \emph{Condition-Based Protocols for Set Agreement Problems}. Publication interne n\textsuperscript{o}~1393, IRISA, juin 2001.
+\bibitem{cg25} Yannis Coutouly et Emmanuel Godard. \emph{A General Input-Dependent Colorless Computability Theorem and Applications to Core-Dependent Adversaries}. 29th International Conference on Principles of Distributed Systems (OPODIS 2025).
+\bibitem{these} Yannis Coutouly. \emph{Calculabilité distribuée sur des adversaires de messages généraux : approches géométriques et topologiques}. Thèse de doctorat en Informatique, Aix-Marseille Université, Laboratoire d'Informatique et Systèmes (LIS), soutenue le 10 janvier 2025.
+\bibitem{sujet} \emph{Énumération de solutions pour le problème du $k$-Set Agreement dans des modèles $t$-résilients}. Sujet de stage de recherche, équipe DALGO, avril 2026.
+\bibitem{hkr} Maurice Herlihy, Dmitry N. Kozlov et Sergio Rajsbaum. \emph{Distributed Computing Through Combinatorial Topology}. Morgan Kaufmann, 2013.
+\end{thebibliography}
+\end{document}
