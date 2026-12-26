@@ -1,0 +1,46 @@
+{
+    "experiment_info": {
+        "mode": "maximal_conditions",
+        "parameters": {
+            "n": 2,
+            "t": 1,
+            "k": 1,
+            "values": [
+                0,
+                1
+            ]
+        }
+    },
+    "performance": {
+        "time_seconds": 0.0001
+    },
+    "pseudosphere_facets": 8,
+    "largest_condition_size": 5,
+    "largest_condition": [
+        [
+            0,
+            0,
+            0
+        ],
+        [
+            0,
+            1,
+            1
+        ],
+        [
+            1,
+            0,
+            1
+        ],
+        [
+            1,
+            1,
+            0
+        ],
+        [
+            1,
+            1,
+            1
+        ]
+    ]
+}
